@@ -318,6 +318,8 @@ def sync_all(
     }
     target_dir.mkdir(parents=True, exist_ok=True)
     manifest_changed = new_manifest.get("repos") != manifest.get("repos")
+    if not manifest_changed and manifest.get("updated_at"):
+        new_manifest["updated_at"] = manifest["updated_at"]
     if synced:
         manifest_path.write_text(json.dumps(new_manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         _write_attribution(target_dir, new_manifest)
