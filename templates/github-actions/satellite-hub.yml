@@ -1,0 +1,98 @@
+name: Satellite -> Hub conflict check
+
+# Copy this file into a satellite repository's .github/workflows/ folder.
+# Configure in the satellite repo:
+#   Variable  HUB_REPOSITORY  = owner/seo-geo-mega-skills
+#   Variable  SEO_GEO_MODEL   = deepseek-v4.1-flash (optional)
+#   Secret    HUB_TOKEN       = token able to read the hub repo (only if it is private)
+# Nothing is merged automatically: the job reports conflict + verdict only.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  conflict:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout satellite
+        uses: actions/checkout@v4
+
+      - name: Checkout hub
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.HUB_REPOSITORY }}
+          token: ${{ secrets.HUB_TOKEN || github.token }}
+          path: .hub
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install hub engine
+        run: python -m pip install --quiet ./.hub
+
+      - name: Analyze conflict
+        env:
+          MODEL: ${{ vars.SEO_GEO_MODEL || 'deepseek-v4.1-flash' }}
+        run: |
+          seo-geo-audit analyze-conflict \
+            --hub-repo .hub \
+            --sat-repo . \
+            --sat-sha "$GITHUB_SHA" \
+            --model "$MODEL" \
+            --output conflict.json
+
+      - name: Write job summary
+        id: summary
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          data = json.load(open("conflict.json", encoding="utf-8"))
+          print("# Satellite → Hub conflict report")
+          print()
+          print(f"- **Satellite:** `{data.get('sat_repo')}` @ `{data.get('sat_sha')}`")
+          print(f"- **Conflict score:** {data.get('conflict_score')}/100 ({data.get('risk_level')})")
+          print(f"- **Overlap:** {data.get('overlap_count')} files")
+          print(f"- **CJK files:** {data.get('cjk_files_count')}")
+          print(f"- **Model:** {data.get('model')} ({data.get('model_tier')})")
+          print(f"- **Verdict:** {data.get('verdict')} ({data.get('action')})")
+          print(f"- **Reason:** {data.get('reason')}")
+          print()
+          print("Nothing is merged automatically; a maintainer reviews this report.")
+          PY
+          echo "action=$(python -c "import json;print(json.load(open('conflict.json')).get('action',''))")" >> "$GITHUB_OUTPUT"
+
+      - name: Upload conflict report
+        uses: actions/upload-artifact@v4
+        with:
+          name: conflict-report
+          path: conflict.json
+
+      - name: Open review issue when verdict is discard
+        if: steps.summary.outputs.action == 'close'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SAT_SHA: ${{ github.sha }}
+        run: |
+          python - <<'PY' > /tmp/issue-body.md
+          import json
+          data = json.load(open("conflict.json", encoding="utf-8"))
+          print("```json")
+          print(json.dumps(data, ensure_ascii=False, indent=2))
+          print("```")
+          PY
+          gh issue create \
+            --title "Satellite → hub review required (${SAT_SHA:0:7})" \
+            --body-file /tmp/issue-body.md \
+            --label "upstream-update" 2>/dev/null || \
+          gh issue create \
+            --title "Satellite → hub review required (${SAT_SHA:0:7})" \
+            --body-file /tmp/issue-body.md

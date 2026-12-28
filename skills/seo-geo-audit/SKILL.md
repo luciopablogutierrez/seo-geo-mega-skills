@@ -1,8 +1,8 @@
 ---
 name: seo-geo-audit
-description: "Auditoría SEO + GEO model-agnostic en vivo con puntuación, veredicto por tier y reportes Markdown/JSON."
+description: "Auditoría SEO + GEO model-agnostic en vivo con puntuación, veredicto por tier, reportes Markdown/JSON/PDF con gráficos y enriquecimiento opcional con GSC/GA4."
 metadata:
-  version: 4.0.0
+  version: 4.1.0
   author: "Cuádruple-Fecta SEO Collective"
   model-compatibility:
     - gpt-4o
@@ -53,10 +53,11 @@ Cuando se pida auditar un sitio (SEO técnico, on-page, GEO/AI search) o validar
 
 ## Procedimiento
 
-1. Ejecutar `seo-geo-audit audit <URL> --model <modelo> --output reports/<slug>`.
-2. Leer `report.md` y `report.json`; priorizar checks `fail` y luego `warn`.
-3. Para cross-repo: `seo-geo-audit analyze-conflict --hub-repo ... --sat-repo ... --model <modelo>`.
-4. Aplicar veredicto tier-based (`adoptar` / `adaptar` / `descartar`); nunca merge automático.
+1. Ejecutar `seo-geo-audit audit <URL> --model <modelo> --output reports/<slug>` (genera `report.md`, `report.json` y `report.pdf`).
+2. Opcional: sumar datos de Search Console/GA4 con `--gsc-site`, `--ga4-property` y `--google-credentials` (o las variables `GSC_SITE_URL`, `GA4_PROPERTY_ID`, `GOOGLE_APPLICATION_CREDENTIALS`). Sin credenciales sigue funcionando.
+3. Leer `report.md`, `report.json` y `report.pdf`; priorizar checks `fail` y luego `warn`.
+4. Para cross-repo: `seo-geo-audit analyze-conflict --hub-repo ... --sat-repo ... --model <modelo>` o copiar `templates/github-actions/satellite-hub.yml` en el repo satélite.
+5. Aplicar veredicto tier-based (`adoptar` / `adaptar` / `descartar`); nunca merge automático.
 
 ## Checks
 
@@ -94,6 +95,7 @@ Entre ambos umbrales → `adaptar`.
 
 ## Salida
 
-- `report.md`: legible, con secciones de fallas, advertencias, aprobados y plan de acción priorizado.
+- `report.md`: legible, con secciones de fallas, advertencias, aprobados, integraciones opcionales y plan de acción priorizado.
 - `report.json`: completo, apto para automatización/GitHub Actions.
+- `report.pdf`: tarjetas de puntaje, gráficos vectoriales de barras, hechos clave, integraciones y plan priorizado (`seo-geo-audit export-pdf report.json` para convertir uno existente).
 - Todo resultado debe registrarse en el vault de Obsidian (`~/Documents/PINCEN/obsidian/`).

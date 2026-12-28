@@ -13,6 +13,8 @@ from seo_geo_mega_skills import __version__
 from seo_geo_mega_skills.audit import render_markdown, run_audit
 from seo_geo_mega_skills.catalog import list_skills
 from seo_geo_mega_skills.conflict import compute_conflict_score
+from seo_geo_mega_skills.integrations import collect_integrations
+from seo_geo_mega_skills.pdf import render_pdf
 from seo_geo_mega_skills.decision import (
     MODELS,
     THRESHOLDS,
@@ -30,6 +32,13 @@ def _write(path: str, content: str) -> None:
     if p.parent and str(p.parent) not in ("", "."):
         p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(content, encoding="utf-8")
+
+
+def _write_bytes(path: str, content: bytes) -> None:
+    p = Path(path)
+    if p.parent and str(p.parent) not in ("", "."):
+        p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(content)
 
 
 def _collect_repo_files(root: str) -> tuple[set[str], dict[str, str]]:
@@ -175,6 +184,22 @@ def cmd_audit(args: argparse.Namespace) -> int:
         print(f"❌ Error en auditoría: {exc}", file=sys.stderr)
         return 2
 
+    gsc_site = args.gsc_site or os.environ.get("GSC_SITE_URL")
+    ga4_property = args.ga4_property or os.environ.get("GA4_PROPERTY_ID")
+    credentials = args.google_credentials or os.environ.get("GOOGLE_APPLICATION_CREDENTIALS")
+    gsc_token = args.gsc_token or os.environ.get("GSC_ACCESS_TOKEN")
+    ga4_token = args.ga4_token or os.environ.get("GA4_ACCESS_TOKEN")
+    if gsc_site or ga4_property:
+        report["integrations"] = collect_integrations(
+            gsc_site=gsc_site,
+            ga4_property=ga4_property,
+            credentials=credentials,
+            gsc_token=gsc_token,
+            ga4_token=ga4_token,
+            days=args.integration_days,
+        )
+        report["data_source"] = "live-http+integrations"
+
     md = render_markdown(report)
     js = json.dumps(report, ensure_ascii=False, indent=2)
 
@@ -182,32 +207,68 @@ def cmd_audit(args: argparse.Namespace) -> int:
     out = args.output
     md_path = args.md
     json_path = args.json
+    pdf_path = args.pdf
+    auto_pdf = False
     if out:
         if out.lower().endswith(".json"):
             json_path = json_path or out
         elif out.lower().endswith(".md"):
             md_path = md_path or out
+        elif out.lower().endswith(".pdf"):
+            pdf_path = pdf_path or out
         else:
             base = Path(out)
             md_path = md_path or str(base / "report.md" if base.suffix == "" else base.with_suffix(".md"))
             json_path = json_path or str(base / "report.json" if base.suffix == "" else base.with_suffix(".json"))
+            auto_pdf = True
+    if auto_pdf and not pdf_path:
+        pdf_path = args.pdf or (str(Path(out) / "report.pdf") if Path(out).suffix == "" else str(Path(out).with_suffix(".pdf")))
 
     if md_path:
         _write(md_path, md)
     if json_path:
         _write(json_path, js + "\n")
+    if pdf_path:
+        _write_bytes(pdf_path, render_pdf(report))
 
     s = report["scores"]
     print(f"🔍 Auditoría SEO+GEO de {report['target']} con modelo {report['model']} ({report['model_tier']})")
     print(f"📊 SEO: {s['seo']}/100 | GEO: {s['geo']}/100 | Global: {s['overall']}/100 | Veredicto: {report['verdict']}")
     print(f"   Checks: ✅ {report['counts']['total_pass']}  ⚠️ {report['counts']['total_warn']}  ❌ {report['counts']['total_fail']}")
+    if report.get("integrations"):
+        for key in ("gsc", "ga4"):
+            block = report["integrations"].get(key)
+            if block:
+                state = "ok" if block.get("ok") else f"error: {block.get('error')}"
+                print(f"   📈 {key.upper()}: {state}")
     if md_path:
         print(f"📄 Markdown: {md_path}")
     if json_path:
         print(f"🧾 JSON: {json_path}")
-    if not md_path and not json_path:
+    if pdf_path:
+        print(f"📕 PDF: {pdf_path}")
+    if not md_path and not json_path and not pdf_path:
         print()
         print(md)
+    return 0
+
+
+def cmd_export_pdf(args: argparse.Namespace) -> int:
+    src = Path(args.input)
+    if not src.exists():
+        print(f"❌ No existe el archivo: {src}", file=sys.stderr)
+        return 1
+    try:
+        report = json.loads(src.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        print(f"❌ JSON inválido: {exc}", file=sys.stderr)
+        return 1
+    if not isinstance(report, dict) or "scores" not in report:
+        print("❌ El JSON no parece un reporte de auditoría (falta 'scores').", file=sys.stderr)
+        return 1
+    output = args.output or str(src.with_suffix(".pdf"))
+    _write_bytes(output, render_pdf(report))
+    print(f"📕 PDF generado en {output}")
     return 0
 
 
@@ -253,7 +314,19 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--timeout", type=float, default=15.0)
     a.add_argument("--no-links", action="store_true", help="No verificar links internos ni URLs del sitemap")
     a.add_argument("--data-source", default="live-http", help="Fuente de datos (informativo; live-http por defecto)")
+    a.add_argument("--pdf", help="Ruta del reporte PDF (se autogenera con --output directorio)")
+    a.add_argument("--gsc-site", help="URL de propiedad en Search Console (o GSC_SITE_URL)")
+    a.add_argument("--ga4-property", help="ID de propiedad GA4 (o GA4_PROPERTY_ID)")
+    a.add_argument("--google-credentials", help="JSON de service account de Google (o GOOGLE_APPLICATION_CREDENTIALS)")
+    a.add_argument("--gsc-token", help="Access token de Search Console (o GSC_ACCESS_TOKEN)")
+    a.add_argument("--ga4-token", help="Access token de GA4 (o GA4_ACCESS_TOKEN)")
+    a.add_argument("--integration-days", type=int, default=28, help="Días hacia atrás para GSC/GA4 (default 28)")
     a.set_defaults(func=cmd_audit)
+
+    ep = sub.add_parser("export-pdf", help="Convertir un reporte JSON en PDF con gráficos")
+    ep.add_argument("input", help="Ruta del reporte JSON")
+    ep.add_argument("-o", "--output", help="Ruta del PDF de salida")
+    ep.set_defaults(func=cmd_export_pdf)
     return p
 
 

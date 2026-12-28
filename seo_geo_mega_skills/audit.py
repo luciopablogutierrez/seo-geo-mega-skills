@@ -806,6 +806,34 @@ def render_markdown(report: dict[str, Any]) -> str:
     if f["broken_sitemap_urls"]:
         lines.append("- URLs del sitemap rotas: " + ", ".join(f"{u} ({st})" for u, st in f["broken_sitemap_urls"].items()))
     lines.append("")
+    integrations = report.get("integrations") or {}
+    if integrations:
+        lines.append("## 📈 Google Search Console / GA4")
+        for label, key in (("Search Console", "gsc"), ("GA4", "ga4")):
+            block = integrations.get(key)
+            if not block:
+                continue
+            if block.get("ok") is False:
+                lines.append(f"- **{label}:** no disponible ({block.get('error', 'error desconocido')})")
+                continue
+            period = block.get("period", {})
+            totals = block.get("totals", {})
+            summary = ", ".join(f"{k}: {v}" for k, v in totals.items())
+            lines.append(f"- **{label}** ({period.get('start', '?')} → {period.get('end', '?')}): {summary}")
+            rows = block.get("top_queries") or block.get("top_pages") or []
+            if rows:
+                lines.append("")
+                lines.append(f"### {label} — {'Top queries' if block.get('top_queries') else 'Top pages'}")
+                lines.append("")
+                for row in rows[:10]:
+                    name = row.get("query") or row.get("page") or row.get("path") or ""
+                    metrics = " · ".join(
+                        f"{k}={row[k]}"
+                        for k in ("clicks", "impressions", "ctr", "position", "sessions", "users", "views")
+                        if k in row
+                    )
+                    lines.append(f"- `{name}` — {metrics}")
+        lines.append("")
     lines.append("## ✅ Plan de acción priorizado")
     priority = fails + warns
     if not priority:

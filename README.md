@@ -5,10 +5,10 @@
 
   **Real fusion of 4 upstream SEO/GEO skill repositories — model-agnostic, in one CLI + skill catalog.**
 
-  [![Version](https://img.shields.io/badge/version-4.0.0-6366f1?style=flat-square)](VERSIONS.md)
+  [![Version](https://img.shields.io/badge/version-4.1.0-6366f1?style=flat-square)](VERSIONS.md)
   [![Python](https://img.shields.io/badge/python-3.10%2B-22d3ee?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
   [![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](LICENSE)
-  [![Tests](https://img.shields.io/badge/tests-39%20passed-22c55e?style=flat-square)](#tests)
+  [![Tests](https://img.shields.io/badge/tests-53%20passed-22c55e?style=flat-square)](#tests)
   [![Fused skills](https://img.shields.io/badge/fused%20skills-106%20%C2%B7%204%20repos-6366f1?style=flat-square)](upstream/CATALOG.md)
   [![Models](https://img.shields.io/badge/LLM%20models-13%20%C2%B7%205%20tiers-c084fc?style=flat-square)](#supported-models)
   [![Model agnostic](https://img.shields.io/badge/LLM-agnostic-f59e0b?style=flat-square)](#supported-models)
@@ -50,6 +50,9 @@
 4. **A cross-repo conflict analyzer** (`conflict.py`) with CJK character detection for the *satellite → hub* workflow.
 5. **A real fused skill catalog:** **106 skills** plus their Python helper scripts, agents, docs, schemas, templates and extensions vendored and adapted from 4 MIT-licensed upstream repositories under `upstream/` (30 skills from `claude-seo`, 53 from `marketingskills`, 8 from `open-seo-mcp-claude-skills`, 15 from `geo-seo-claude`). Every adapted Markdown file carries its source repo, path, commit, license, and model-compatibility metadata in frontmatter.
 6. **An engine skill** (`skills/seo-geo-audit/SKILL.md`) in standard `SKILL.md` format, reusable by any agent that reads skills.
+7. **Optional Google data enrichment** (`integrations.py`): Search Console and GA4 totals, top queries and top pages via service-account JWT or OAuth2 token — strictly opt-in, fails soft when no credentials are present.
+8. **PDF export with vector charts** (`pdf.py`, zero dependencies): score cards, score bars, pass/warn/fail stacked bars, key facts, Google integration tables and a prioritized action plan.
+9. **A ready-to-use satellite → hub workflow** (`templates/github-actions/satellite-hub.yml`): conflict check, artifact, job summary and a review issue on `descartar` — never auto-merges.
 
 ---
 
@@ -59,11 +62,12 @@
 |---|---|---|
 | Model agnosticism | Tied to a single vendor | **13 models · 5 tiers · 7 adapters** |
 | Live SEO auditing | Require accounts/APIs or third-party data | **Live HTTP, no API keys** |
+| Google data (optional) | Separate tool/pipeline | **GSC + GA4 enrichment, soft-fail** |
 | GEO / AI search | Separate module or missing | **Integrated in the same report** |
 | CJK detection | ❌ | **✅ in conflict analysis** |
 | Tier-based decisions | ❌ | **✅ differentiated thresholds** |
 | Fused skill catalog | ❌ | **106 skills from 4 upstream repos, adapted & attributed** |
-| Reports | One format | **Markdown + JSON** |
+| Reports | One format | **Markdown + JSON + PDF with charts** |
 | Runtime | Heavy dependencies | **Python stdlib, zero dependencies** |
 | License | Mixed | **MIT** |
 
@@ -146,6 +150,14 @@ seo-geo-audit list-skills --search llms
 
 # 6) Re-sync and adapt upstream content (provenance -> upstream/MANIFEST.json)
 python3 scripts/sync_upstreams.py
+
+# 7) Convert an existing JSON report to PDF, or enrich with Google data
+seo-geo-audit export-pdf reports/identidadpm/report.json
+seo-geo-audit audit https://identidadpm.com.ar \
+  --gsc-site sc-domain:identidadpm.com.ar \
+  --ga4-property 123456789 \
+  --google-credentials ~/.config/gcloud/seo-service-account.json \
+  --output reports/identidadpm
 ```
 
 Sample `audit` output:
@@ -156,6 +168,7 @@ Sample `audit` output:
    Checks: ✅ 17  ⚠️ 11  ❌ 2
 📄 Markdown: reports/identidadpm/report.md
 🧾 JSON: reports/identidadpm/report.json
+📕 PDF: reports/identidadpm/report.pdf
 ```
 
 ---
@@ -167,11 +180,22 @@ Sample `audit` output:
 | Flag | Default | Description |
 |---|---|---|
 | `--model` | `deepseek-v4.1-flash` | Model that labels the audit (aliases accepted) |
-| `--output` | — | `.md`/`.json` path or directory (writes `report.md` + `report.json`) |
-| `--md` / `--json` | — | Explicit per-format paths |
+| `--output` | — | `.md`/`.json`/`.pdf` path or directory (directory writes `report.md` + `report.json` + `report.pdf`) |
+| `--md` / `--json` / `--pdf` | — | Explicit per-format paths |
 | `--timeout` | `15` | Per-request timeout in seconds |
 | `--no-links` | off | Skip internal link and sitemap URL verification |
 | `--data-source` | `live-http` | Informational (source declared in the report) |
+| `--gsc-site` | env `GSC_SITE_URL` | Optional Search Console property (`sc-domain:example.com` or URL-prefix) |
+| `--ga4-property` | env `GA4_PROPERTY_ID` | Optional GA4 property ID (`123456789` or `properties/123456789`) |
+| `--google-credentials` | env `GOOGLE_APPLICATION_CREDENTIALS` | Google service-account JSON path |
+| `--gsc-token` / `--ga4-token` | env `GSC_ACCESS_TOKEN` / `GA4_ACCESS_TOKEN` | Optional pre-fetched OAuth2 access tokens |
+| `--integration-days` | `28` | Lookback window for GSC/GA4 |
+
+The optional Google integrations use read-only scopes (`webmasters.readonly`, `analytics.readonly`) and sign the service-account JWT with RS256 using only the Python standard library. If credentials or permissions are missing, the integration reports `ok: false` with the error and the audit finishes normally.
+
+### `seo-geo-audit export-pdf <report.json> [-o report.pdf]`
+
+Renders an existing audit JSON into a PDF with vector charts. `scripts/generate_pdf_report.py` is a standalone equivalent (accepts stdin and minimal GEO score JSON), and closes the upstream `geo-report-pdf` gap for `generate_pdf_report.py`.
 
 ### `seo-geo-audit list-models [--model <name>]`
 
@@ -228,7 +252,7 @@ Every check has a `status` (`pass` / `warn` / `fail`), `category` (`seo` / `geo`
 - **Overall:** `60% SEO + 40% GEO`.
 - **Verdict:** derived from the overall score and the model tier.
 
-The Markdown report includes: summary, failures, warnings, passes, collected facts, and a prioritized action plan. The JSON report includes every check, collected facts, HTTP headers, and the status of each verified URL.
+The Markdown report includes: summary, failures, warnings, passes, collected facts, an optional Google Search Console / GA4 section, and a prioritized action plan. The JSON report includes every check, collected facts, HTTP headers, the status of each verified URL, and optional `integrations` data. The PDF report adds score cards, score bars, pass/warn/fail stacked bars, key facts, Google integration rows, and the prioritized plan as vector graphics.
 
 ---
 
@@ -241,11 +265,14 @@ flowchart LR
     CLI --> DECISION["decision.py\nTiers and thresholds"]
     CLI --> ADAPTERS["adapters/\n7 LLM normalizers"]
     CLI --> CATALOG["catalog.py\n106 fused skills"]
+    CLI --> INTEGRATIONS["integrations.py\nGSC + GA4 (optional)"]
+    CLI --> PDF["pdf.py\nPDF with charts"]
     CATALOG --> UPSTREAM["upstream/\n4 MIT repositories"]
     SYNC["scripts/sync_upstreams.py"] --> UPSTREAM
     SYNC --> CATALOG
     AUDIT --> MD["report.md"]
     AUDIT --> JSON["report.json"]
+    AUDIT --> PDF
     CONFLICT --> DECISION
     DECISION --> VERDICT["adopt / adapt / discard"]
     ADAPTERS --> DECISION
@@ -266,6 +293,8 @@ seo-geo-mega-skills/
 │   ├── decision.py            # tiers, aliases, thresholds, verdicts
 │   ├── conflict.py            # hub/satellite overlap + CJK detection
 │   ├── audit.py               # live SEO + GEO engine
+│   ├── integrations.py        # optional GSC + GA4 (stdlib JWT/OAuth2)
+│   ├── pdf.py                 # zero-dependency PDF + vector charts
 │   ├── catalog.py             # fused skills catalog reader
 │   └── cli.py                 # `seo-geo-audit` entry point
 ├── upstream/                  # fused content (~900 files, 4 MIT repos)
@@ -277,11 +306,13 @@ seo-geo-mega-skills/
 │   ├── open-seo-mcp-claude-skills/  # 8 skills
 │   └── geo-seo-claude/        # 15 GEO skills + 5 agents + scripts/
 ├── skills/seo-geo-audit/SKILL.md    # engine skill (standard format)
+├── templates/github-actions/  # ready-to-use satellite -> hub workflow
 ├── .github/workflows/         # ci.yml + watch-upstreams.yml + sync-upstreams.yml
 ├── scripts/sync_upstreams.py  # downloads + adapts upstream repos
 ├── scripts/watch_upstreams.py # upstream watcher (4 source repos)
+├── scripts/generate_pdf_report.py  # standalone PDF export (fills upstream gap)
 ├── assets/                    # logo SVG/PNG
-├── tests/                     # pytest suite (39 tests)
+├── tests/                     # pytest suite (53 tests)
 ├── reports/                   # local audit output (git-ignored)
 ├── pyproject.toml
 ├── VERSIONS.md
@@ -311,7 +342,7 @@ What "fused" means concretely (done by `scripts/sync_upstreams.py`):
 - Vendors the upstream helper scripts too (e.g. `claude-seo/scripts/claude-seo`, `geo-seo-claude/scripts/citability_scorer.py`) so skill instructions that call them resolve locally; no code is modified, and each upstream `LICENSE` is preserved.
 - Records provenance in `upstream/MANIFEST.json`.
 
-> **Runtime note:** the bundled upstream Python/shell scripts are plain Python 3/Node utilities and run from any shell; their own internal env-var defaults (for example `CLAUDE_SEO_*`) and the optional `hooks/` are upstream conventions — hooks are only loaded by runtimes that support that hook format, and nothing in the fused catalog requires Claude Code. One upstream doc (`geo-report-pdf`) references a `generate_pdf_report.py` that the upstream repo itself does not ship; it is listed as a gap, not hidden.
+> **Runtime note:** the bundled upstream Python/shell scripts are plain Python 3/Node utilities and run from any shell; their own internal env-var defaults (for example `CLAUDE_SEO_*`) and the optional `hooks/` are upstream conventions — hooks are only loaded by runtimes that support that hook format, and nothing in the fused catalog requires Claude Code. One upstream doc (`geo-report-pdf`) references a `generate_pdf_report.py` that the upstream repo itself does not ship; this hub now ships a compatible `scripts/generate_pdf_report.py` (stdlib only) so those instructions resolve.
 
 ---
 
@@ -342,6 +373,8 @@ Designed to let a hub repository receive contributions from multiple satellites 
 3. `verdict` decides `adopt` / `adapt` / `discard` based on the model tier.
 4. A **Draft PR** is opened with the verdict and details. **Merging is never automatic.**
 
+**Ready-to-use satellite workflow:** copy `templates/github-actions/satellite-hub.yml` into a satellite repo's `.github/workflows/`. Configure repository variable `HUB_REPOSITORY` (for example `luciopablogutierrez/seo-geo-mega-skills`), optionally `SEO_GEO_MODEL`, and secret `HUB_TOKEN` only if the hub repo is private. On every push/PR the satellite checks out both repos, runs `seo-geo-audit analyze-conflict`, publishes the conflict score/verdict to the job summary, uploads `conflict.json` as an artifact, and opens a review issue only when the verdict is `descartar` (`action: close`). It never merges or pushes.
+
 ---
 
 ## 🧩 Agent integration
@@ -363,10 +396,10 @@ Use the fused geo-citability skill from upstream/geo-seo-claude to improve my pa
 
 ```bash
 python3 -m pytest -q
-# 39 passed
+# 53 passed
 ```
 
-Current coverage: model tiers and aliases, verdict thresholds, CJK detection and counting, conflict scoring, adapters for 7 families (including `<thinking>` blocks, Markdown fences, and heuristic fallback), HTML/JSON-LD/robots/sitemap parsing, upstream tarball sync/normalization, and catalog generation.
+Current coverage: model tiers and aliases, verdict thresholds, CJK detection and counting, conflict scoring, adapters for 7 families (including `<thinking>` blocks, Markdown fences, and heuristic fallback), HTML/JSON-LD/robots/sitemap parsing, upstream tarball sync/normalization, catalog generation, RS256 service-account JWT signing and GSC/GA4 API mapping with mocked transport, PDF validity and Unicode handling, standalone PDF script, and satellite workflow safety checks.
 
 ---
 
@@ -380,9 +413,9 @@ Current coverage: model tiers and aliases, verdict thresholds, CJK detection and
 - [x] Upstream watcher: opens an issue when any of the 4 source repos changes (every 12 h)
 - [x] Real upstream fusion: 106 skills vendored/adapted from 4 MIT repos with attribution
 - [x] Weekly sync workflow that opens a Draft PR when upstream content changes
-- [ ] Optional Google Search Console / GA4 integration
-- [ ] PDF export with charts
-- [ ] Ready-to-use GitHub Actions workflow for the satellite → hub flow
+- [x] Optional Google Search Console / GA4 integration
+- [x] PDF export with charts
+- [x] Ready-to-use GitHub Actions workflow for the satellite → hub flow
 - [ ] More checks: Core Web Vitals via Lighthouse, hreflang, per-page structured data
 
 ---
@@ -415,4 +448,4 @@ Thanks to their authors and communities.
 
 [MIT](LICENSE) © 2026 Cuádruple-Fecta SEO Collective.
 
-> **Note:** the audit relies on live public HTTP signals. It does not replace Search Console/GA4 data or a manual review of UX, real performance (Core Web Vitals), or accessibility.
+> **Note:** the core audit relies on live public HTTP signals with no credentials. Search Console / GA4 data is optional enrichment, and neither replaces a manual review of UX, real performance (Core Web Vitals), or accessibility.
