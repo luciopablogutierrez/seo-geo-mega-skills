@@ -3,88 +3,77 @@
 
   # seo-geo-mega-skills
 
-  **Auditoría SEO + GEO 100 % agnóstica de modelo, en una sola CLI y skill para agentes.**
+  **100% model-agnostic SEO + GEO auditing in a single CLI and agent skill.**
 
   [![Version](https://img.shields.io/badge/version-3.1.0-6366f1?style=flat-square)](VERSIONS.md)
   [![Python](https://img.shields.io/badge/python-3.10%2B-22d3ee?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
   [![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](LICENSE)
   [![Tests](https://img.shields.io/badge/tests-32%20passed-22c55e?style=flat-square)](#tests)
-  [![Models](https://img.shields.io/badge/LLM%20models-13%20%C2%B7%205%20tiers-c084fc?style=flat-square)](#modelos-soportados)
-  [![Model agnostic](https://img.shields.io/badge/LLM-agnostic-f59e0b?style=flat-square)](#modelos-soportados)
+  [![Models](https://img.shields.io/badge/LLM%20models-13%20%C2%B7%205%20tiers-c084fc?style=flat-square)](#supported-models)
+  [![Model agnostic](https://img.shields.io/badge/LLM-agnostic-f59e0b?style=flat-square)](#supported-models)
 
-  *Sin dependencias de Claude Code · Sin API keys · Sin lock-in de proveedor.*
+  *No Claude Code dependency · No API keys · No vendor lock-in.*
 </div>
 
 ---
 
-## 🇬🇧 English TL;DR
+## Table of contents
 
-**seo-geo-mega-skills** is a model-agnostic SEO + GEO audit engine and agent skill. It runs live HTTP checks (technical SEO, on-page, internal links, sitemap health) plus GEO/AI-search checks (llms.txt, AI crawler access, citable structure, entity/E-E-A-T signals, freshness). It supports **13 LLM models across 5 tiers** — western, Chinese, open-source and RAG-specialized — with per-family output adapters and tier-based verdicts. Zero runtime dependencies, MIT licensed.
-
-```bash
-pip install git+https://github.com/luciopablogutierrez/seo-geo-mega-skills.git
-seo-geo-audit audit https://example.com --model deepseek-v4.1-flash
-```
-
----
-
-## 📑 Tabla de contenidos
-
-- [¿Qué es?](#-qué-es)
-- [¿Por qué este proyecto?](#-por-qué-este-proyecto)
-- [Modelos soportados](#-modelos-soportados)
-- [Instalación](#-instalación)
-- [Inicio rápido](#-inicio-rápido)
-- [Referencia CLI](#-referencia-cli)
-- [Qué audita](#-qué-audita)
-- [Salida y puntuaciones](#-salida-y-puntuaciones)
-- [Arquitectura](#-arquitectura)
-- [Flujo satellite → hub](#-flujo-satellite--hub)
-- [Integración con agentes](#-integración-con-agentes)
+- [What is it?](#-what-is-it)
+- [Why this project?](#-why-this-project)
+- [Supported models](#-supported-models)
+- [Installation](#-installation)
+- [Quick start](#-quick-start)
+- [CLI reference](#-cli-reference)
+- [What it audits](#-what-it-audits)
+- [Output and scoring](#-output-and-scoring)
+- [Architecture](#-architecture)
+- [Satellite → hub workflow](#-satellite--hub-workflow)
+- [Agent integration](#-agent-integration)
 - [Tests](#-tests)
 - [Roadmap](#-roadmap)
-- [Contribuir](#-contribuir)
-- [Proyectos de inspiración](#-proyectos-de-inspiración)
-- [Licencia](#-licencia)
+- [Contributing](#-contributing)
+- [Inspired by](#-inspired-by)
+- [License](#-license)
 
 ---
 
-## 🎯 ¿Qué es?
+## 🎯 What is it?
 
-`seo-geo-mega-skills` reúne en un solo lugar las capacidades que normalmente están repartidas entre varias herramientas de SEO/GEO:
+`seo-geo-mega-skills` brings together in one place capabilities that are usually scattered across several SEO/GEO tools:
 
-1. **Un motor de auditoría real** (`audit.py`) que analiza un sitio por HTTP en vivo: no requiere credenciales ni servicios externos.
-2. **Una capa de decisión model-agnostic** (`decision.py`) que clasifica cada LLM en un *tier*, aplica umbrales propios y emite un veredicto `adoptar` / `adaptar` / `descartar`.
-3. **Adaptadores por familia de modelo** (`adapters/`) que normalizan respuestas ruidosas (bloques `<thinking>`, fences Markdown, prefijos de rol, JSON embebido en prosa).
-4. **Un analizador de conflictos cross-repo** (`conflict.py`) con detección de caracteres CJK para el flujo *satellite → hub*.
-5. **Una skill para agentes** (`skills/seo-audit/SKILL.md`) con formato estándar `SKILL.md`, reutilizable por cualquier agente que lea skills.
+1. **A real audit engine** (`audit.py`) that analyzes a site over live HTTP — no credentials or external services required.
+2. **A model-agnostic decision layer** (`decision.py`) that classifies each LLM into a *tier*, applies tier-specific thresholds, and emits an `adopt` / `adapt` / `discard` verdict.
+3. **Per-family model adapters** (`adapters/`) that normalize noisy LLM responses (`<thinking>` blocks, Markdown fences, role prefixes, JSON embedded in prose).
+4. **A cross-repo conflict analyzer** (`conflict.py`) with CJK character detection for the *satellite → hub* workflow.
+5. **An agent skill** (`skills/seo-audit/SKILL.md`) in standard `SKILL.md` format, reusable by any agent that reads skills.
 
 ---
 
-## 🏆 ¿Por qué este proyecto?
+## 🏆 Why this project?
 
-| Capacidad | Herramientas típicas | **seo-geo-mega-skills** |
+| Capability | Typical tools | **seo-geo-mega-skills** |
 |---|---|---|
-| Agnosticismo de modelo | Atadas a un solo vendor | **13 modelos · 5 tiers · 7 adapters** |
-| Auditoría SEO en vivo | Requieren cuenta/API o datos de terceros | **HTTP en vivo, sin API keys** |
-| GEO / AI search | Módulo aparte o inexistente | **Integrado en el mismo reporte** |
-| Detección CJK | ❌ | **✅ en análisis de conflicto** |
-| Decisión por tier | ❌ | **✅ umbrales diferenciados** |
-| Reportes | Un formato | **Markdown + JSON** |
-| Runtime | Dependencias pesadas | **Python stdlib, cero dependencias** |
-| Licencia | Mixta | **MIT** |
+| Model agnosticism | Tied to a single vendor | **13 models · 5 tiers · 7 adapters** |
+| Live SEO auditing | Require accounts/APIs or third-party data | **Live HTTP, no API keys** |
+| GEO / AI search | Separate module or missing | **Integrated in the same report** |
+| CJK detection | ❌ | **✅ in conflict analysis** |
+| Tier-based decisions | ❌ | **✅ differentiated thresholds** |
+| Reports | One format | **Markdown + JSON** |
+| Runtime | Heavy dependencies | **Python stdlib, zero dependencies** |
+| License | Mixed | **MIT** |
 
-**Diferenciadores clave:**
+**Key differentiators:**
 
-- **Independencia de modelo real, no nominal:** clasifica el modelo, elige adapter y aplica umbrales de veredicto distintos según su tier.
-- **Un solo reporte para dos mundos:** SEO tradicional y GEO (citabilidad en buscadores con IA) comparten scoring y plan de acción priorizado.
-- **Diseñado para automatización:** salida JSON estable, CLI sin estado y flujo *satellite → hub* con veredicto determinístico (nunca merge automático).
+- **Genuine model independence, not nominal:** it classifies the model, selects an adapter, and applies different verdict thresholds based on its tier.
+- **One report for two worlds:** traditional SEO and GEO (citation in AI search) share scoring and a prioritized action plan.
+- **Built for automation:** stable JSON output, stateless CLI, and a deterministic *satellite → hub* verdict flow (never auto-merge).
 
 ---
 
-## 🤖 Modelos soportados
+## 🤖 Supported models
 
-| Tier | Modelos | Adoptar | Descartar | Adapter |
+| Tier | Models | Adopt | Discard | Adapter |
 |---|---|:---:|:---:|---|
 | 🥇 `western_flagship` | `gpt-4o`, `claude-3-5-sonnet` | ≤ 25 | ≥ 70 | OpenAI / Claude |
 | 🥈 `western_premium` | `grok-2`, `gemini-1.5-pro`, `mixtral-8x22b` | ≤ 25 | ≥ 70 | OpenAI / Gemini / Mixtral |
@@ -92,28 +81,28 @@ seo-geo-audit audit https://example.com --model deepseek-v4.1-flash
 | 💎 `open_source` | `llama3.1-70b`, `nemotron` | ≤ 20 | ≥ 65 | Qwen |
 | 🎯 `rag_specialized` | `command-r-plus` | ≤ 25 | ≥ 70 | Gemini |
 
-**Alias incluidos:** `deepseek-v4.1-flash-free`, `deepseek-v4.1`, `deepseek`, `claude-3.5-sonnet`, `gemini-1.5`, `gpt4o`, `mixtral`, `llama3`, `doubao`, `glm5`, entre otros.
+**Bundled aliases:** `deepseek-v4.1-flash-free`, `deepseek-v4.1`, `deepseek`, `claude-3.5-sonnet`, `gemini-1.5`, `gpt4o`, `mixtral`, `llama3`, `doubao`, `glm5`, and more.
 
-> Entre el umbral de *adoptar* y el de *descartar* el veredicto es **`adaptar`**.
+> Between the *adopt* and *discard* thresholds, the verdict is **`adapt`**.
 
 ---
 
-## 📦 Instalación
+## 📦 Installation
 
-Requisitos: **Python 3.10+**. El motor de auditoría usa solo la librería estándar.
+Requirements: **Python 3.10+**. The audit engine uses only the standard library.
 
 ```bash
-# Desde GitHub
+# From GitHub
 pip install git+https://github.com/luciopablogutierrez/seo-geo-mega-skills.git
 
-# O en modo desarrollo
+# Or in development mode
 git clone https://github.com/luciopablogutierrez/seo-geo-mega-skills.git
 cd seo-geo-mega-skills
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
 ```
 
-Verificar:
+Verify:
 
 ```bash
 seo-geo-audit --version
@@ -122,32 +111,32 @@ seo-geo-audit list-models
 
 ---
 
-## 🚀 Inicio rápido
+## 🚀 Quick start
 
 ```bash
-# 1) Listar modelos soportados y sus tiers
+# 1) List supported models and their tiers
 seo-geo-audit list-models
 
-# 2) Auditar un sitio con DeepSeek V4.1 Flash
+# 2) Audit a site with DeepSeek V4.1 Flash
 seo-geo-audit audit https://identidadpm.com.ar \
   --model deepseek-v4.1-flash-free \
   --output reports/identidadpm
 
-# 3) Generar un veredicto a partir de un conflict score
+# 3) Generate a verdict from a conflict score
 seo-geo-audit verdict --score 25 \
   --model deepseek-v4.1-flash \
   --output verdict.json
 
-# 4) Analizar conflicto entre repositorios (con detección CJK)
+# 4) Analyze a conflict between repositories (with CJK detection)
 seo-geo-audit analyze-conflict \
-  --hub-repo /ruta/hub \
-  --sat-repo /ruta/satelite \
+  --hub-repo /path/to/hub \
+  --sat-repo /path/to/satellite \
   --sat-sha abc1234 \
   --model deepseek-v4.1-flash \
   --output conflict.json
 ```
 
-Ejemplo de salida de `audit`:
+Sample `audit` output:
 
 ```text
 🔍 Auditoría SEO+GEO de https://identidadpm.com.ar con modelo deepseek-v4.1-flash (chinese)
@@ -159,93 +148,93 @@ Ejemplo de salida de `audit`:
 
 ---
 
-## 🛠 Referencia CLI
+## 🛠 CLI reference
 
 ### `seo-geo-audit audit <URL>`
 
-| Flag | Default | Descripción |
+| Flag | Default | Description |
 |---|---|---|
-| `--model` | `deepseek-v4.1-flash` | Modelo que etiqueta la auditoría (acepta alias) |
-| `--output` | — | Ruta `.md`/`.json` o directorio (genera `report.md` + `report.json`) |
-| `--md` / `--json` | — | Rutas explícitas por formato |
-| `--timeout` | `15` | Timeout por request en segundos |
-| `--no-links` | off | Omite la verificación de links internos y URLs del sitemap |
-| `--data-source` | `live-http` | Informativo (fuente declarada en el reporte) |
+| `--model` | `deepseek-v4.1-flash` | Model that labels the audit (aliases accepted) |
+| `--output` | — | `.md`/`.json` path or directory (writes `report.md` + `report.json`) |
+| `--md` / `--json` | — | Explicit per-format paths |
+| `--timeout` | `15` | Per-request timeout in seconds |
+| `--no-links` | off | Skip internal link and sitemap URL verification |
+| `--data-source` | `live-http` | Informational (source declared in the report) |
 
-### `seo-geo-audit list-models [--model <nombre>]`
+### `seo-geo-audit list-models [--model <name>]`
 
-Lista los 13 modelos agrupados por tier y sus umbrales de decisión, o inspecciona un modelo puntual.
+Lists the 13 models grouped by tier with their decision thresholds, or inspects a single model.
 
-### `seo-geo-audit verdict --score <0-100> --model <nombre>`
+### `seo-geo-audit verdict --score <0-100> --model <name>`
 
-Calcula `adoptar` / `adaptar` / `descartar` según el tier del modelo. Opcional: `--overlap-count`, `--cjk-files`, `--output`.
+Computes `adopt` / `adapt` / `discard` based on the model's tier. Optional: `--overlap-count`, `--cjk-files`, `--output`.
 
 ### `seo-geo-audit analyze-conflict`
 
-Compara archivos de un repositorio hub y uno satélite (`--hub-repo`, `--sat-repo`, o listas con `--hub-files`/`--sat-files`), detecta contenido CJK y emite conflict score + veredicto. Opcional: `--sat-sha`, `--model`, `--output`.
+Compares files from a hub repo and a satellite repo (`--hub-repo`, `--sat-repo`, or file lists via `--hub-files`/`--sat-files`), detects CJK content, and outputs a conflict score + verdict. Optional: `--sat-sha`, `--model`, `--output`.
 
 ---
 
-## 🔍 Qué audita
+## 🔍 What it audits
 
-### SEO técnico y on-page
-- HTTPS y header HSTS
-- Status del home y tiempo de respuesta (TTFB)
-- `robots.txt`: crawl permitido, sin `noindex` en el home, referencia al sitemap
-- `sitemap.xml`: presencia, XML válido, URLs que responden 200
-- Consistencia sitemap ↔ canonical ↔ indexabilidad (detecta URLs del sitemap con `noindex` o canonical distinto)
-- Páginas enlazadas desde el home que faltan en el sitemap
-- Title (rango ideal 50-60) y meta description (rango ideal 120-160)
-- H1 único y jerarquía H2/H3
-- Canonical autorreferencial, `lang`, meta viewport
-- Alt text en imágenes (excluye píxeles de tracking)
-- Links internos rotos (status ≠ 200)
+### Technical and on-page SEO
+- HTTPS and HSTS header
+- Homepage status and response time (TTFB)
+- `robots.txt`: crawl allowed, no `noindex` on the homepage, sitemap reference
+- `sitemap.xml`: presence, valid XML, URLs returning 200
+- Sitemap ↔ canonical ↔ indexability consistency (flags sitemap URLs with `noindex` or a different canonical)
+- Pages linked from the homepage that are missing from the sitemap
+- Title (ideal range 50-60) and meta description (ideal range 120-160)
+- Single H1 and H2/H3 hierarchy
+- Self-referencing canonical, `lang`, viewport meta
+- Image alt text (tracking pixels excluded)
+- Broken internal links (status ≠ 200)
 - Open Graph (`og:title`, `og:description`, `og:image`)
-- JSON-LD válido y tipos detectados
-- Volumen de contenido, compresión (gzip/brotli)
+- Valid JSON-LD and detected types
+- Content volume, compression (gzip/brotli)
 
 ### GEO / AI search
 - `/llms.txt`
-- Acceso de crawlers de IA: `GPTBot`, `OAI-SearchBot`, `ChatGPT-User`, `ClaudeBot`, `Claude-SearchBot`, `PerplexityBot`, `Google-Extended`, `CCBot`, `Bytespider`
-- Schema `FAQPage`, `BreadcrumbList` y entidad (`LocalBusiness` / `Organization` / `ProfessionalService`)
-- Estructura citable: encabezados, listas, tablas, bloques autocontenidos
-- Señales E-E-A-T: `sameAs`, páginas de equipo/sobre nosotros y contacto
-- Señales de actualización: `dateModified`, `datePublished`, `foundingDate`
+- AI crawler access: `GPTBot`, `OAI-SearchBot`, `ChatGPT-User`, `ClaudeBot`, `Claude-SearchBot`, `PerplexityBot`, `Google-Extended`, `CCBot`, `Bytespider`
+- `FAQPage`, `BreadcrumbList`, and entity schema (`LocalBusiness` / `Organization` / `ProfessionalService`)
+- Citable structure: headings, lists, tables, self-contained blocks
+- E-E-A-T signals: `sameAs`, team/about and contact pages
+- Freshness signals: `dateModified`, `datePublished`, `foundingDate`
 
 ---
 
-## 📊 Salida y puntuaciones
+## 📊 Output and scoring
 
-Cada check tiene `status` (`pass` / `warn` / `fail`), `category` (`seo` / `geo`), `weight`, `detail` y `recommendation`.
+Every check has a `status` (`pass` / `warn` / `fail`), `category` (`seo` / `geo`), `weight`, `detail`, and `recommendation`.
 
-- **SEO score:** checks SEO ponderados.
-- **GEO score:** checks GEO ponderados.
-- **Global:** `60 % SEO + 40 % GEO`.
-- **Veredicto:** derivado del score global y del tier del modelo.
+- **SEO score:** weighted SEO checks.
+- **GEO score:** weighted GEO checks.
+- **Overall:** `60% SEO + 40% GEO`.
+- **Verdict:** derived from the overall score and the model tier.
 
-El reporte Markdown incluye: resumen, fallas, advertencias, aprobados, datos relevados y plan de acción priorizado. El JSON incluye todos los checks, hechos relevados, headers HTTP y estados de cada URL verificada.
+The Markdown report includes: summary, failures, warnings, passes, collected facts, and a prioritized action plan. The JSON report includes every check, collected facts, HTTP headers, and the status of each verified URL.
 
 ---
 
-## 🏗 Arquitectura
+## 🏗 Architecture
 
 ```mermaid
 flowchart LR
-    CLI["seo-geo-audit CLI"] --> AUDIT["audit.py\nSEO + GEO en vivo"]
+    CLI["seo-geo-audit CLI"] --> AUDIT["audit.py\nLive SEO + GEO"]
     CLI --> CONFLICT["conflict.py\nOverlap + CJK"]
-    CLI --> DECISION["decision.py\nTiers y umbrales"]
-    CLI --> ADAPTERS["adapters/\n7 normalizadores LLM"]
+    CLI --> DECISION["decision.py\nTiers and thresholds"]
+    CLI --> ADAPTERS["adapters/\n7 LLM normalizers"]
     AUDIT --> MD["report.md"]
     AUDIT --> JSON["report.json"]
     CONFLICT --> DECISION
-    DECISION --> VERDICT["adoptar / adaptar / descartar"]
+    DECISION --> VERDICT["adopt / adapt / discard"]
     ADAPTERS --> DECISION
 ```
 
 ```text
 seo-geo-mega-skills/
-├── adapters/                  # normalizadores por familia de modelo
-│   ├── base.py                # extracción JSON robusta + fallback heurístico
+├── adapters/                  # per-family model normalizers
+│   ├── base.py                # robust JSON extraction + heuristic fallback
 │   ├── openai_adapter.py
 │   ├── claude_adapter.py
 │   ├── deepseek_adapter.py
@@ -254,15 +243,14 @@ seo-geo-mega-skills/
 │   ├── mixtral_adapter.py
 │   └── glm5_adapter.py
 ├── seo_geo_mega_skills/
-│   ├── decision.py            # tiers, alias, umbrales, veredictos
-│   ├── conflict.py            # overlap hub/satélite + detección CJK
-│   ├── audit.py               # motor SEO + GEO en vivo
-│   └── cli.py                 # entry point `seo-geo-audit`
-├── skills/seo-audit/SKILL.md  # skill para agentes (formato estándar)
+│   ├── decision.py            # tiers, aliases, thresholds, verdicts
+│   ├── conflict.py            # hub/satellite overlap + CJK detection
+│   ├── audit.py               # live SEO + GEO engine
+│   └── cli.py                 # `seo-geo-audit` entry point
+├── skills/seo-audit/SKILL.md  # agent skill (standard format)
 ├── assets/                    # logo SVG/PNG
-├── tests/                     # suite pytest (32 tests)
-├── reports/                   # salida local de auditorías (ignorada por git)
-├── .github/                   # CI / automatizaciones (pendiente de scope `workflow`)
+├── tests/                     # pytest suite (32 tests)
+├── reports/                   # local audit output (git-ignored)
 ├── pyproject.toml
 ├── VERSIONS.md
 └── LICENSE
@@ -270,26 +258,26 @@ seo-geo-mega-skills/
 
 ---
 
-## 🔁 Flujo satellite → hub
+## 🔁 Satellite → hub workflow
 
-Diseñado para mantener un repositorio hub con contribuciones de múltiples satélites sin merge automático:
+Designed to let a hub repository receive contributions from multiple satellites without auto-merging:
 
-1. Un repo satélite abre un **Issue idempotente** identificado por el SHA del commit.
-2. El hub ejecuta `analyze-conflict` contra el satélite y calcula el **conflict score** (overlap de archivos + contenido CJK).
-3. `verdict` decide `adoptar` / `adaptar` / `descartar` según el tier del modelo.
-4. Se abre un **Draft PR** con el veredicto y el detalle. **Nunca hay merge automático.**
+1. A satellite repo opens an **idempotent Issue** keyed by the commit SHA.
+2. The hub runs `analyze-conflict` against the satellite and computes the **conflict score** (file overlap + CJK content).
+3. `verdict` decides `adopt` / `adapt` / `discard` based on the model tier.
+4. A **Draft PR** is opened with the verdict and details. **Merging is never automatic.**
 
 ---
 
-## 🧩 Integración con agentes
+## 🧩 Agent integration
 
-La skill vive en `skills/seo-audit/SKILL.md` con metadata declarativa: modelos compatibles, fuentes de datos, features GEO, límites de tokens e integraciones (`autoplan`, `careful`, `freeze`, `unfreeze`, `plan-eng-review`, `plan-ceo-review`, `gstack-ship`).
+The skill lives in `skills/seo-audit/SKILL.md` with declarative metadata: compatible models, data sources, GEO features, token limits, and integrations (`autoplan`, `careful`, `freeze`, `unfreeze`, `plan-eng-review`, `plan-ceo-review`, `gstack-ship`).
 
-Uso típico desde un agente:
+Typical agent prompt:
 
 ```text
-Usá la skill seo-audit para auditar https://mi-sitio.com con el modelo deepseek-v4.1-flash
-y guardá el reporte en reports/mi-sitio/.
+Use the seo-audit skill to audit https://example.com with the deepseek-v4.1-flash model
+and save the report to reports/example/.
 ```
 
 ---
@@ -301,50 +289,50 @@ python3 -m pytest -q
 # 32 passed
 ```
 
-Cobertura actual: tiers y alias de modelos, umbrales de veredicto, detección y conteo CJK, conflict score, adapters de 7 familias (incluyendo bloques `<thinking>`, fences Markdown y fallback heurístico), parseo HTML/JSON-LD/robots/sitemap.
+Current coverage: model tiers and aliases, verdict thresholds, CJK detection and counting, conflict scoring, adapters for 7 families (including `<thinking>` blocks, Markdown fences, and heuristic fallback), and HTML/JSON-LD/robots/sitemap parsing.
 
 ---
 
 ## 🗺 Roadmap
 
-- [x] Motor SEO + GEO en vivo sin dependencias
-- [x] 13 modelos / 5 tiers / 7 adapters
-- [x] Detección CJK y conflict score cross-repo
-- [x] CLI + skill para agentes
-- [ ] CI con GitHub Actions (requiere token con scope `workflow`)
-- [ ] Integración opcional con Google Search Console / GA4
-- [ ] Exportación a PDF con gráficos
-- [ ] Workflow GitHub Actions listo para usar del flujo satellite → hub
-- [ ] Más checks: Core Web Vitals vía Lighthouse, hreflang, datos estructurados por página
+- [x] Live SEO + GEO engine with zero dependencies
+- [x] 13 models / 5 tiers / 7 adapters
+- [x] CJK detection and cross-repo conflict score
+- [x] CLI + agent skill
+- [ ] GitHub Actions CI (requires a token with the `workflow` scope)
+- [ ] Optional Google Search Console / GA4 integration
+- [ ] PDF export with charts
+- [ ] Ready-to-use GitHub Actions workflow for the satellite → hub flow
+- [ ] More checks: Core Web Vitals via Lighthouse, hreflang, per-page structured data
 
 ---
 
-## 🤝 Contribuir
+## 🤝 Contributing
 
-1. Abrí un issue describiendo el check, modelo o mejora.
-2. Creá una rama y sumá tests para tu cambio.
-3. Asegurate de que `python3 -m pytest -q` pase.
-4. Abrí el PR explicando el qué y el porqué.
+1. Open an issue describing the check, model, or improvement.
+2. Create a branch and add tests for your change.
+3. Make sure `python3 -m pytest -q` passes.
+4. Open the PR explaining the what and the why.
 
-Para agregar un modelo: sumalo en `seo_geo_mega_skills/decision.py` (`MODELS` + alias si aplica), agregá su tier/umbral y un test en `tests/test_models.py`. Para una nueva familia, creá un adapter en `adapters/` y registralo en `adapters/__init__.py`.
-
----
-
-## 🙏 Proyectos de inspiración
-
-Este proyecto toma ideas y enfoques de:
-
-- [AgriciDaniel/claude-seo](https://github.com/AgriciDaniel/claude-seo) — framework de checks SEO y reportes.
-- [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) — formato `SKILL.md` y catálogo de skills.
-- [Ryze-AI-Adgent/open-seo-mcp-claude-skills](https://github.com/Ryze-AI-Adgent/open-seo-mcp-claude-skills) — SEO con datos reales y MCP.
-- [zubair-trabzada/geo-seo-claude](https://github.com/zubair-trabzada/geo-seo-claude) — GEO / AI search (citabilidad, crawlers, brand mentions).
-
-Gracias a sus autores y comunidades.
+To add a model: add it to `seo_geo_mega_skills/decision.py` (`MODELS` + aliases if needed), set its tier/threshold, and add a test in `tests/test_models.py`. For a new family, create an adapter in `adapters/` and register it in `adapters/__init__.py`.
 
 ---
 
-## 📄 Licencia
+## 🙏 Inspired by
+
+This project draws ideas and approaches from:
+
+- [AgriciDaniel/claude-seo](https://github.com/AgriciDaniel/claude-seo) — SEO checks framework and reports.
+- [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) — `SKILL.md` format and skill catalog.
+- [Ryze-AI-Adgent/open-seo-mcp-claude-skills](https://github.com/Ryze-AI-Adgent/open-seo-mcp-claude-skills) — SEO with real data and MCP.
+- [zubair-trabzada/geo-seo-claude](https://github.com/zubair-trabzada/geo-seo-claude) — GEO / AI search (citability, crawlers, brand mentions).
+
+Thanks to their authors and communities.
+
+---
+
+## 📄 License
 
 [MIT](LICENSE) © 2026 Cuádruple-Fecta SEO Collective.
 
-> **Nota:** la auditoría se basa en señales HTTP públicas en vivo. No reemplaza datos de Search Console/GA4 ni una revisión manual de UX, rendimiento real (Core Web Vitals) o accesibilidad.
+> **Note:** the audit relies on live public HTTP signals. It does not replace Search Console/GA4 data or a manual review of UX, real performance (Core Web Vitals), or accessibility.
