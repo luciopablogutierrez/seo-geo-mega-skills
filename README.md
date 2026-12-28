@@ -8,7 +8,7 @@
   [![Version](https://img.shields.io/badge/version-3.1.0-6366f1?style=flat-square)](VERSIONS.md)
   [![Python](https://img.shields.io/badge/python-3.10%2B-22d3ee?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
   [![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](LICENSE)
-  [![Tests](https://img.shields.io/badge/tests-32%20passed-22c55e?style=flat-square)](#tests)
+  [![Tests](https://img.shields.io/badge/tests-36%20passed-22c55e?style=flat-square)](#tests)
   [![Models](https://img.shields.io/badge/LLM%20models-13%20%C2%B7%205%20tiers-c084fc?style=flat-square)](#supported-models)
   [![Model agnostic](https://img.shields.io/badge/LLM-agnostic-f59e0b?style=flat-square)](#supported-models)
 
@@ -248,13 +248,32 @@ seo-geo-mega-skills/
 │   ├── audit.py               # live SEO + GEO engine
 │   └── cli.py                 # `seo-geo-audit` entry point
 ├── skills/seo-audit/SKILL.md  # agent skill (standard format)
-├── .github/workflows/ci.yml   # CI: pytest on Python 3.10–3.13
+├── .github/workflows/         # ci.yml (pytest) + watch-upstreams.yml
+├── scripts/watch_upstreams.py # upstream watcher (4 source repos)
 ├── assets/                    # logo SVG/PNG
-├── tests/                     # pytest suite (32 tests)
+├── tests/                     # pytest suite (36 tests)
 ├── reports/                   # local audit output (git-ignored)
 ├── pyproject.toml
 ├── VERSIONS.md
 └── LICENSE
+```
+
+---
+
+## 👀 Watching upstream projects
+
+`.github/workflows/watch-upstreams.yml` runs every 12 hours (and on demand) and checks the default branch of the four source repositories:
+
+- `AgriciDaniel/claude-seo`
+- `coreyhaines31/marketingskills`
+- `Ryze-AI-Adgent/open-seo-mcp-claude-skills`
+- `zubair-trabzada/geo-seo-claude`
+
+When a new commit is detected it opens an **issue labeled `upstream-update`** with the SHA diff, changed files, overlap with this hub and a suggested `adopt` / `adapt` / `discard` verdict. The baseline SHAs live in `.github/upstream-state.json`; nothing is merged automatically. Run locally with:
+
+```bash
+python3 scripts/watch_upstreams.py --state-file .github/upstream-state.json \
+  --hub-files <(git ls-files) --dry-run
 ```
 
 ---
@@ -287,7 +306,7 @@ and save the report to reports/example/.
 
 ```bash
 python3 -m pytest -q
-# 32 passed
+# 36 passed
 ```
 
 Current coverage: model tiers and aliases, verdict thresholds, CJK detection and counting, conflict scoring, adapters for 7 families (including `<thinking>` blocks, Markdown fences, and heuristic fallback), and HTML/JSON-LD/robots/sitemap parsing.
@@ -301,6 +320,7 @@ Current coverage: model tiers and aliases, verdict thresholds, CJK detection and
 - [x] CJK detection and cross-repo conflict score
 - [x] CLI + agent skill
 - [x] GitHub Actions CI (pytest on Python 3.10–3.13)
+- [x] Upstream watcher: opens an issue when any of the 4 source repos changes (every 12 h)
 - [ ] Optional Google Search Console / GA4 integration
 - [ ] PDF export with charts
 - [ ] Ready-to-use GitHub Actions workflow for the satellite → hub flow

@@ -1,0 +1,64 @@
+name: Watch upstream projects
+
+on:
+  schedule:
+    # Every 12 hours (UTC)
+    - cron: "17 */12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: watch-upstreams
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Prepare hub file list
+        run: git ls-files > /tmp/hub-files.txt
+
+      - name: Check upstream repositories
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          python3 scripts/watch_upstreams.py \
+            --state-file .github/upstream-state.json \
+            --hub-files /tmp/hub-files.txt \
+            --model deepseek-v4.1-flash \
+            --issue-body /tmp/upstream-issue.md \
+            --github-output "$GITHUB_OUTPUT"
+
+      - name: Open issue with upstream changes
+        if: steps.check.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create upstream-update \
+            --color "6f42c1" \
+            --description "Changes detected in watched upstream repositories" 2>/dev/null || true
+          gh issue create \
+            --title "${{ steps.check.outputs.title }}" \
+            --body-file /tmp/upstream-issue.md \
+            --label upstream-update
+
+      - name: Persist watcher state
+        if: steps.check.outputs.state_changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/upstream-state.json
+          git commit -m "chore: update upstream watcher state [skip ci]"
+          git push
