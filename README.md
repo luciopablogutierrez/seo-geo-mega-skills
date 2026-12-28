@@ -248,6 +248,7 @@ seo-geo-mega-skills/
 │   ├── audit.py               # live SEO + GEO engine
 │   └── cli.py                 # `seo-geo-audit` entry point
 ├── skills/seo-audit/SKILL.md  # agent skill (standard format)
+├── .github/workflows/ci.yml   # CI: pytest on Python 3.10–3.13
 ├── assets/                    # logo SVG/PNG
 ├── tests/                     # pytest suite (32 tests)
 ├── reports/                   # local audit output (git-ignored)
@@ -299,7 +300,7 @@ Current coverage: model tiers and aliases, verdict thresholds, CJK detection and
 - [x] 13 models / 5 tiers / 7 adapters
 - [x] CJK detection and cross-repo conflict score
 - [x] CLI + agent skill
-- [ ] GitHub Actions CI (requires a token with the `workflow` scope)
+- [x] GitHub Actions CI (pytest on Python 3.10–3.13)
 - [ ] Optional Google Search Console / GA4 integration
 - [ ] PDF export with charts
 - [ ] Ready-to-use GitHub Actions workflow for the satellite → hub flow
