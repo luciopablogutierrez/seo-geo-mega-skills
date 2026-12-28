@@ -38,7 +38,7 @@ not collected rather than inventing numbers.
     "pages_crawled": 18,
     "html_pages": 16,
     "sitemap_urls": 20,
-    "data_sources": ["render_page", "transport_check", "page_checks", "WebSearch"],
+    "data_sources": ["render_page", "transport_check", "page_checks", "web-search"],
     "unavailable": ["GSC", "GA4", "CrUX", "DataForSEO"]
   },
   "summary": {
@@ -62,7 +62,7 @@ not collected rather than inventing numbers.
     }
   ],
   "keyword_opportunities": {
-    "data_source": "WebSearch (zero-paid-tool fallback) | DataForSEO | GSC",
+    "data_source": "web-search (zero-paid-tool fallback) | DataForSEO | GSC",
     "note": "Monthly search volume is unmeasured without a paid keyword tool or GSC.",
     "items": [
       {
@@ -72,7 +72,7 @@ not collected rather than inventing numbers.
         "est_difficulty": "Low|Medium|High (SERP-inferred)",
         "opportunity": "High|Medium|Low",
         "search_volume": null, "difficulty_score": null, "current_position": null,
-        "current_ranking": "Not in top 10 (WebSearch) | Observed #4 (WebSearch)",
+        "current_ranking": "Not in top 10 (web-search) | Observed #4 (web-search)",
         "serp_features": ["AI Overview", "PAA", "Video"],
         "recommended_action": "Create dedicated page | Optimize existing URL",
         "target_url": "https://example.com/target"
@@ -80,7 +80,7 @@ not collected rather than inventing numbers.
     ]
   },
   "paa_and_questions": {
-    "data_source": "SERP PAA | Question-mining fallback (live Google PAA box hidden in WebSearch)",
+    "data_source": "SERP PAA | Question-mining fallback (live Google PAA box hidden in web-search)",
     "items": [
       {
         "question": "How does X work?",
@@ -119,7 +119,7 @@ not collected rather than inventing numbers.
   "assistant_visibility": {
     "tested_date": "2026-05-01",
     "recheck_date": "2026-05-31",
-    "method": "Search & Entity Grounding Check (WebSearch Proxy) | Live Assistant Visibility Snapshot",
+    "method": "Search & Entity Grounding Check (web-search Proxy) | Live Assistant Visibility Snapshot",
     "disclaimer": "Point-in-time directional snapshot; LLM answers vary by model, session, and location.",
     "queries": [
       {
@@ -175,10 +175,10 @@ not collected rather than inventing numbers.
 ```
 
 ### Zero-Paid-Tool Fallbacks & Honest Labels
-- **Keyword Opportunities (strict null rule):** When DataForSEO and GSC are unavailable, use `keyword_discover.py` + WebSearch. Set unmeasured numeric fields to `null` (`search_volume: null`, `difficulty_score: null`, `current_position: null`), record any SERP spot-check in `current_ranking` as a qualified observation (such as `"Not in top 10 (WebSearch)"` or `"Observed #4 (WebSearch)"`, never a bare numeric rank like `"#4"`), infer qualitative `est_difficulty` and `opportunity` from top-10 SERP competition, and never fabricate numeric volumes, difficulty scores, or ranks.
+- **Keyword Opportunities (strict null rule):** When DataForSEO and GSC are unavailable, use `keyword_discover.py` + web-search. Set unmeasured numeric fields to `null` (`search_volume: null`, `difficulty_score: null`, `current_position: null`), record any SERP spot-check in `current_ranking` as a qualified observation (such as `"Not in top 10 (web-search)"` or `"Observed #4 (web-search)"`, never a bare numeric rank like `"#4"`), infer qualitative `est_difficulty` and `opportunity` from top-10 SERP competition, and never fabricate numeric volumes, difficulty scores, or ranks.
 - **Measured keyword sources (allowlist):** `validate_audit_data.py` accepts a numeric keyword metric (`search_volume`, `difficulty_score`, `current_position`, their aliases, or a bare numeric `current_ranking`) only when the `data_source` (or the item's own `data_source` / `source`) names one of: `gsc`, `google search console`, `search console`, `dataforseo`, `google ads`, `keyword planner`, `bing webmaster`, `ga4`, `google analytics` (case-insensitive, whole words). Any other source, and any label that marks a fallback, proxy or estimate, must leave those numeric fields `null`. `summary.health_score` must be a number from 0 to 100, `null`, or `"N/A"`.
-- **PAA & Questions (`source_type` enum):** Tag every item with `source_type` set to `"live_serp_paa"`, `"autocomplete_or_forum"`, or `"inferred_question"`. When WebSearch hides live Google PAA boxes, label `data_source` as `"Question-mining fallback (live Google PAA box hidden in WebSearch)"`.
-- **Assistant Visibility Label:** Label WebSearch-only checks **"Search & Entity Grounding Check (WebSearch Proxy)"**; reserve **"Live Assistant Visibility Snapshot"** strictly for real assistant scrapers (DataForSEO AI Optimization).
+- **PAA & Questions (`source_type` enum):** Tag every item with `source_type` set to `"live_serp_paa"`, `"autocomplete_or_forum"`, or `"inferred_question"`. When web-search hides live Google PAA boxes, label `data_source` as `"Question-mining fallback (live Google PAA box hidden in web-search)"`.
+- **Assistant Visibility Label:** Label web-search-only checks **"Search & Entity Grounding Check (web-search Proxy)"**; reserve **"Live Assistant Visibility Snapshot"** strictly for real assistant scrapers (DataForSEO AI Optimization).
 
 ## 2. Ready-to-Paste Fix Kit (`{domain}-audit/fixes/`)
 
@@ -201,7 +201,7 @@ Never invent unconfirmed prices, credentials, job titles, review ratings, custom
 3. **Weighted Score Breakdown:** Table showing every scored category (normally all 7), weights, raw scores, weighted points, and top takeaway. A Schema category left unverified by crawler gating (see below) is a row reading "Unverified (weight re-spread)" here; the HTML/PDF from `google_report.py` lists only scored categories and shows that status under limitations.
 4. **Keyword Opportunities & PAA / Questions:** 15-25 row keyword opportunity table + question table with answered-on-site status.
 5. **Competitor Snapshot & Content Gap Matrix:** 2-3 SERP competitors compared across dimensions + prioritized gap matrix.
-6. **AI/Agentic Readiness, Search & Entity Grounding Check (WebSearch Proxy) / Live Assistant Visibility Snapshot & Off-Site Entity Consistency:** Crawler matrix, agentic findings, verbatim 5-6 query test table, and cross-surface entity consistency matrix.
+6. **AI/Agentic Readiness, Search & Entity Grounding Check (web-search Proxy) / Live Assistant Visibility Snapshot & Off-Site Entity Consistency:** Crawler matrix, agentic findings, verbatim 5-6 query test table, and cross-surface entity consistency matrix.
 7. **Top 3-5 Inline Copy-Paste Fixes:** Compact snippets pointing to full files in `{domain}-audit/fixes/`.
 8. **Category Findings:** Evidence-backed findings per category (Technical, Content, On-Page, Schema, Performance, Images, AI Search, plus Supplementary Backlinks/SXO/Visual).
 

@@ -1,25 +1,3 @@
----
-name: gtm-recipes
-license: MIT
-metadata:
-  upstream_repo: "coreyhaines31/marketingskills"
-  upstream_path: "skills/conversion-tracking/assets/gtm-recipes/README.md"
-  upstream_commit: "52e78c716af775e50b80f72025413872aa0b09b5"
-  model_compatibility:
-    - gpt-4o
-    - claude-3-5-sonnet
-    - grok-2
-    - gemini-1.5-pro
-    - mixtral-8x22b
-    - qwen3
-    - deepseek-v3
-    - deepseek-v4.1-flash
-    - doubao-1.5-pro
-    - glm-5
-    - llama3.1-70b
-    - nemotron
-    - command-r-plus
----
 # GTM recipes
 
 Importable Google Tag Manager containers that produce one import-ready file per tool and destination, no manual tag building (26 detectors x 6 destinations).

@@ -45,9 +45,9 @@ Markdown templates for `FULL-AUDIT-REPORT.md` and `ACTION-PLAN.md`.
    - `seo-sitemap` -- structure analysis, quality gates, missing pages
    - `seo-performance` -- LCP, INP, CLS measurements
    - `seo-visual` -- screenshots, mobile testing, WCAG 2.2 AA touch targets, above-fold analysis
-   - `seo-geo` -- AI crawler access, llms.txt, citability, Search & Entity Grounding Check (WebSearch Proxy) (5-6 queries, 30-day recheck; reserve Live Assistant Visibility Snapshot for live/paid assistant scrapers), Off-Site Entity Consistency Matrix
+   - `seo-geo` -- AI crawler access, llms.txt, citability, Search & Entity Grounding Check (web-search Proxy) (5-6 queries, 30-day recheck; reserve Live Assistant Visibility Snapshot for live/paid assistant scrapers), Off-Site Entity Consistency Matrix
    - `seo-agentic` -- Lighthouse Agentic Browsing fraction (X/N), accessibility tree for agents, AI agent access policy, Markdown and discovery files, WebMCP (always include in full audits; its findings feed AI Search Readiness)
-   - `seo-cluster` -- **Always include in full audits** in Audit Mode (15-25 row Keyword Opportunity Table with zero-paid-tool WebSearch fallback, PAA/Questions, 2-3 Competitor Snapshot, and Content Gap Matrix on all sites; plus hub-and-spoke clustering when blog/pillar/topic-cluster signals exist)
+   - `seo-cluster` -- **Always include in full audits** in Audit Mode (15-25 row Keyword Opportunity Table with zero-paid-tool web-search fallback, PAA/Questions, 2-3 Competitor Snapshot, and Content Gap Matrix on all sites; plus hub-and-spoke clustering when blog/pillar/topic-cluster signals exist)
    - `seo-sxo` -- Search experience analysis: page-type mismatch, SERP features & question signals, user stories, persona scoring (always include in full audits)
    - `seo-backlinks` -- Backlink profile data: referring domains, anchor text, toxic links (spawn when Bing API credentials detected via `"{SKILL_ROOT}/scripts/claude-seo" run backlinks_auth.py --check`, or always include Common Crawl domain-level metrics)
    - `seo-local` -- GBP signals, NAP consistency, reviews, local schema, industry-specific local factors (spawn when Local Service industry detected: brick-and-mortar, SAB, or hybrid business type)
@@ -133,12 +133,12 @@ Write `{domain}-audit/audit-data.json` following `references/audit-deliverables.
       ]
     }
   ],
-  "keyword_opportunities": {"data_source": "WebSearch", "note": "", "items": []},
+  "keyword_opportunities": {"data_source": "web-search", "note": "", "items": []},
   "paa_and_questions": {"data_source": "SERP PAA | Question-mining fallback", "items": []},
   "competitor_comparison": {"selection_method": "", "competitors": [], "dimensions": []},
   "content_gaps": [],
   "ai_readiness": {"summary": "", "score": 0, "citability_score": 0, "agentic_fraction": "", "llms_txt": "", "crawlers": {}},
-  "assistant_visibility": {"tested_date": "", "recheck_date": "", "method": "Search & Entity Grounding Check (WebSearch Proxy) | Live Assistant Visibility Snapshot", "disclaimer": "", "queries": []},
+  "assistant_visibility": {"tested_date": "", "recheck_date": "", "method": "Search & Entity Grounding Check (web-search Proxy) | Live Assistant Visibility Snapshot", "disclaimer": "", "queries": []},
   "offsite_entity": {"canonical_name": "", "alternate_names": [], "profiles": [], "fact_contradictions": []},
   "fix_kit": {"fixes_dir": "fixes/", "unconfirmed_facts": [], "files": []},
   "supplementary": {"backlinks": {}, "sxo": {}, "visual_mobile": {}},
@@ -184,7 +184,7 @@ If crawler gating leaves Schema / Structured Data unverified, drop it and re-spr
 ## Report Structure
 
 Follow the full templates in `references/audit-deliverables.md`:
-- **`FULL-AUDIT-REPORT.md`**: Answer-first Executive Verdict, upfront Coverage & Data Limitations table, Weighted Score Breakdown, Keyword Opportunities & PAA, Competitor Snapshot & Content Gap Matrix, AI/Agentic Readiness + Search & Entity Grounding Check (WebSearch Proxy) / Live Assistant Visibility Snapshot + Off-Site Entity Consistency, Top 3-5 Inline Copy-Paste Fixes (linking to `{domain}-audit/fixes/`), and evidence-backed Category Findings (Technical, Content, On-Page, Schema, Performance, Images, AI Search, plus Supplementary Backlinks/SXO/Visual).
+- **`FULL-AUDIT-REPORT.md`**: Answer-first Executive Verdict, upfront Coverage & Data Limitations table, Weighted Score Breakdown, Keyword Opportunities & PAA, Competitor Snapshot & Content Gap Matrix, AI/Agentic Readiness + Search & Entity Grounding Check (web-search Proxy) / Live Assistant Visibility Snapshot + Off-Site Entity Consistency, Top 3-5 Inline Copy-Paste Fixes (linking to `{domain}-audit/fixes/`), and evidence-backed Category Findings (Technical, Content, On-Page, Schema, Performance, Images, AI Search, plus Supplementary Backlinks/SXO/Visual).
 - **`ACTION-PLAN.md`**: Quick Wins (Days 1-7) vs Strategic Investments (Weeks 2-8), tagged with Priority, Surface (`Codebase/CMS` vs `Off-Site Accounts` vs `Hosting/DNS`), Effort, Unblocks/Depends On, Verify/Falsify Check, Leading Indicator, and a 30-Day Recheck Protocol.
 
 In the Images findings, report content-image alt gaps (`images-missing-alt` / `images_summary.content`), interactive control images missing alt (`control-images-missing-alt` / `images_summary.control`, accessibility finding), and unmarked decorative/UI images missing `alt=""` (`decorative-images-missing-alt`, Low severity; tracking pixels excluded) as separate findings so decorative icons and tracking pixels do not distort the content-image alt ratio.

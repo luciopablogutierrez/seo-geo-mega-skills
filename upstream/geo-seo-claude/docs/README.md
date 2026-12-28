@@ -1,25 +1,3 @@
----
-name: docs
-license: MIT
-metadata:
-  upstream_repo: "zubair-trabzada/geo-seo-claude"
-  upstream_path: "docs/README.md"
-  upstream_commit: "989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c"
-  model_compatibility:
-    - gpt-4o
-    - claude-3-5-sonnet
-    - grok-2
-    - gemini-1.5-pro
-    - mixtral-8x22b
-    - qwen3
-    - deepseek-v3
-    - deepseek-v4.1-flash
-    - doubao-1.5-pro
-    - glm-5
-    - llama3.1-70b
-    - nemotron
-    - command-r-plus
----
 # GEO-SEO the agent runtime Skill — Documentation
 
 `geo-seo-claude` is a the agent runtime skill bundle that runs GEO (Generative Engine Optimization) and SEO audits against a website. It orchestrates 13 sub-skills, 5 parallel subagents, and a set of Python utilities to produce a composite GEO Score (0–100) and a prioritized action plan.

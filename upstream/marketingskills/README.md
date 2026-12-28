@@ -2,7 +2,7 @@
 
 [![Marketing Skills](https://marketing-skills.com/badge/badge.svg)](https://marketing-skills.com/?utm_source=github&utm_medium=readme&utm_campaign=readme-badges&utm_content=marketingskills_badge) [![Subscribe to Swipe Files](https://marketing-skills.com/badge/subscribe.svg)](https://swipefiles.com/?utm_source=github&utm_medium=readme&utm_campaign=readme-badges&utm_content=marketingskills_subscribe)
 
-A collection of AI agent skills focused on marketing tasks. Built for technical marketers and founders who want AI coding agents to help with conversion optimization, copywriting, SEO, analytics, and growth engineering. Works with Claude Code, OpenAI Codex, Cursor, Windsurf, and any agent that supports the [Agent Skills spec](https://agentskills.io).
+A collection of AI agent skills focused on marketing tasks. Built for technical marketers and founders who want AI coding agents to help with conversion optimization, copywriting, SEO, analytics, and growth engineering. Works with the agent runtime, OpenAI Codex, Cursor, Windsurf, and any agent that supports the [Agent Skills spec](https://agentskills.io).
 
 Built by [Corey Haines](https://corey.co?ref=marketingskills). Need hands-on help? Check out [Conversion Factory](https://conversionfactory.co?ref=marketingskills) — Corey's agency for conversion optimization, landing pages, and growth strategy. Want to learn more about marketing? Subscribe to [Swipe Files](https://swipefiles.com?ref=marketingskills). Want to get dangerously good at using AI for marketing? Check out [AI Marketing Training](https://conversionfactory.co/offers/ai-marketing-training?ref=marketingskills). Want an autonomous AI agent that uses these skills to be your CMO? Try [Magister](https://magistermarketing.com?ref=marketingskills).
 
@@ -147,10 +147,10 @@ npx skills add coreyhaines31/marketingskills --skill cro copywriting
 npx skills add coreyhaines31/marketingskills --list
 ```
 
-The CLI detects which agents you have installed and asks where to install. For Claude Code it installs into `.claude/skills/`; universal agents share `.agents/skills/`.
+The CLI detects which agents you have installed and asks where to install. For the agent runtime it installs into `.agents/skills/`; universal agents share `.agents/skills/`.
 
 > [!TIP]
-> If you run the command from **inside** an agent session (e.g., asking Claude Code to install the skills for you), the CLI runs non-interactively and may only install to the universal `.agents/skills/` directory, which Claude Code does not read. Pass the agent explicitly:
+> If you run the command from **inside** an agent session (e.g., asking the agent runtime to install the skills for you), the CLI runs non-interactively and may only install to the universal `.agents/skills/` directory, which the agent runtime does not read. Pass the agent explicitly:
 >
 > ```bash
 > npx skills add coreyhaines31/marketingskills -a claude-code
@@ -162,11 +162,11 @@ Or install them with the [GitHub CLI](https://cli.github.com/manual/gh_skill):
 gh skill install coreyhaines31/marketingskills --all
 ```
 
-Without `--all` it asks which skills to install, so add it when an agent runs the command, plus `--agent claude-code` to install into `.claude/skills/`. The command is in preview.
+Without `--all` it asks which skills to install, so add it when an agent runs the command, plus `--agent claude-code` to install into `.agents/skills/`. The command is in preview.
 
-### Option 2: Claude Code Plugin
+### Option 2: the agent runtime Plugin
 
-Install via Claude Code's built-in plugin system:
+Install via the agent runtime's built-in plugin system:
 
 ```bash
 # Add the marketplace
@@ -176,7 +176,7 @@ Install via Claude Code's built-in plugin system:
 /plugin install marketing-skills
 ```
 
-> **Note:** `/plugin` is only available in an interactive Claude Code CLI session. It is **not** available in Claude Code on the web, GitHub Actions, or other non-interactive/remote environments — in those cases you'll see `/plugin isn't available in this environment`. Use **Option 1 (`npx skills`)** instead, or the equivalent CLI commands:
+> **Note:** `/plugin` is only available in an interactive the agent runtime CLI session. It is **not** available in the agent runtime on the web, GitHub Actions, or other non-interactive/remote environments — in those cases you'll see `/plugin isn't available in this environment`. Use **Option 1 (`npx skills`)** instead, or the equivalent CLI commands:
 >
 > ```bash
 > claude plugin marketplace add coreyhaines31/marketingskills
@@ -224,7 +224,7 @@ Then reference skills from `.agents/marketingskills/skills/`.
 
 ### Option 7: SkillKit (Multi-Agent)
 
-Use [SkillKit](https://github.com/rohitg00/skillkit) to install skills across multiple AI agents (Claude Code, Cursor, Copilot, etc.):
+Use [SkillKit](https://github.com/rohitg00/skillkit) to install skills across multiple AI agents (the agent runtime, Cursor, Copilot, etc.):
 
 ```bash
 # Install all skills
@@ -252,7 +252,7 @@ Download the desired `<name>-perplexity.zip` from [Releases](https://github.com/
 v2.0 renames 17 skills and consolidates `page-cro` + `form-cro` into a single `cro` skill. If you installed the v1.x skills, you'll have **stale old-name folders** in your install directory after upgrading — the new skills install alongside the old ones, so you'll see both `skills/page-cro/` and `skills/cro/`, etc. Clean them up:
 
 ```bash
-# From the directory where you installed the skills (e.g., .agents/skills/ or .claude/skills/)
+# From the directory where you installed the skills (e.g., .agents/skills/ or .agents/skills/)
 rm -rf page-cro form-cro \
        ab-test-setup analytics-tracking aso-audit competitor-alternatives \
        email-sequence free-tool-strategy launch-strategy onboarding-cro \
@@ -265,17 +265,17 @@ Then reinstall the v2.0 skills via your usual method (e.g., `npx skills add core
 
 ### Migrate the product marketing context file
 
-In v2.0 the context file moved from `.claude/` to `.agents/` and was renamed from `product-marketing-context.md` to `product-marketing.md`. Move your existing context file:
+In v2.0 the context file moved from `.agents/` to `.agents/` and was renamed from `product-marketing-context.md` to `product-marketing.md`. Move your existing context file:
 
 ```bash
 mkdir -p .agents
 # v2.0 file (or pre-v2.0 file with new name)
-mv .claude/product-marketing.md .agents/product-marketing.md 2>/dev/null
+mv .agents/product-marketing.md .agents/product-marketing.md 2>/dev/null
 # pre-v2.0 file with legacy name
-mv .claude/product-marketing-context.md .agents/product-marketing.md 2>/dev/null
+mv .agents/product-marketing-context.md .agents/product-marketing.md 2>/dev/null
 ```
 
-Skills will still check `.claude/` and the legacy `product-marketing-context.md` filename as fallbacks, so nothing breaks if you don't migrate.
+Skills will still check `.agents/` and the legacy `product-marketing-context.md` filename as fallbacks, so nothing breaks if you don't migrate.
 
 ### Per-client folders for agencies
 

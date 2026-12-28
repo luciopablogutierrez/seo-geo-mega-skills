@@ -122,7 +122,7 @@ The installer copies files to:
 | Isolated Python | `~/.agents/skills/seo/.venv/` |
 
 On macOS and Linux, `install.sh` lists what it installed in
-`~/.agents/skills/seo/.claude-seo-manifest`, and `uninstall.sh` removes only
+`~/.agents/skills/seo/.agents-seo-manifest`, and `uninstall.sh` removes only
 those items. If a skill or agent of your own already uses one of these names,
 the installer moves it to `~/.agents/claude-seo-backup-<date>-<time>/`
 (for example `claude-seo-backup-20261212-143005`) before copying.
@@ -160,9 +160,9 @@ git clone --depth 1 https://github.com/AgriciDaniel/claude-seo.git
 bash claude-seo/uninstall.sh
 ```
 
-On macOS and Linux, `uninstall.sh` removes the skills and agents listed in `~/.agents/skills/seo/.claude-seo-manifest`, and nothing else. For an install made by v2.7.1 or earlier, which has no manifest, it removes `~/.agents/skills/seo/` and the `seo-*` skills and agents those releases shipped, each only when its frontmatter `name:` matches, and lists any other `seo-*` item it leaves in place. On Windows, `uninstall.ps1` still removes `~/.agents/skills/seo/`, every `~/.agents/skills/seo-*/` directory and every `~/.agents/agents/seo-*.md` file. Do not maintain a hand-coded `rm` list. The shipped uninstaller is the canonical source.
+On macOS and Linux, `uninstall.sh` removes the skills and agents listed in `~/.agents/skills/seo/.agents-seo-manifest`, and nothing else. For an install made by v2.7.1 or earlier, which has no manifest, it removes `~/.agents/skills/seo/` and the `seo-*` skills and agents those releases shipped, each only when its frontmatter `name:` matches, and lists any other `seo-*` item it leaves in place. On Windows, `uninstall.ps1` still removes `~/.agents/skills/seo/`, every `~/.agents/skills/seo-*/` directory and every `~/.agents/agents/seo-*.md` file. Do not maintain a hand-coded `rm` list. The shipped uninstaller is the canonical source.
 
-Credentials and DataForSEO spend records in `~/.config/claude-seo/` (or your `CLAUDE_SEO_PROFILE_DIR` directory) and extension MCP server entries in `~/.claude.json` are left in place. Delete that directory yourself, and remove each MCP entry with that extension's own `uninstall.sh` (for example `bash claude-seo/extensions/dataforseo/uninstall.sh`) or with `claude mcp remove <name>`.
+Credentials and DataForSEO spend records in `~/.config/claude-seo/` (or your `CLAUDE_SEO_PROFILE_DIR` directory) and extension MCP server entries in `~/.agents.json` are left in place. Delete that directory yourself, and remove each MCP entry with that extension's own `uninstall.sh` (for example `bash claude-seo/extensions/dataforseo/uninstall.sh`) or with `claude mcp remove <name>`.
 
 ## Upgrading
 

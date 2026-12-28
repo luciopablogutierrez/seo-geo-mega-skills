@@ -5,7 +5,7 @@ Licenses and provenance: see [ATTRIBUTION.md](ATTRIBUTION.md) and `MANIFEST.json
 
 **Total: 106 skills from 4 upstream repositories.**
 
-## claude-seo — SEO checks, agents and reporting framework (30 skills)
+## claude-seo — SEO checks, agents, scripts, extensions and reporting framework (30 skills)
 
 Source: [AgriciDaniel/claude-seo](https://github.com/AgriciDaniel/claude-seo) · commit `63e1a5905c`
 
@@ -42,7 +42,7 @@ Source: [AgriciDaniel/claude-seo](https://github.com/AgriciDaniel/claude-seo) ·
 | `seo-sxo` | Diagnose search-experience and intent mismatches using SERP page types, user stories, and persona scoring. Use when ranking problems appe... | `claude-seo/skills/seo-sxo/SKILL.md` |
 | `seo-technical` | Audit technical SEO across crawlability, indexability, security, URLs, mobile, Core Web Vitals, rendering, structured data, and IndexNow.... | `claude-seo/skills/seo-technical/SKILL.md` |
 
-## geo-seo-claude — GEO / AI search audit skills, agents and scoring methodology (15 skills)
+## geo-seo-claude — GEO / AI search audit skills, agents, scripts and scoring methodology (15 skills)
 
 Source: [zubair-trabzada/geo-seo-claude](https://github.com/zubair-trabzada/geo-seo-claude) · commit `989cae01e8`
 

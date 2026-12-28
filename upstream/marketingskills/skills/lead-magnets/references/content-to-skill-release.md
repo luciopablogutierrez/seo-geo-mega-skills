@@ -45,7 +45,7 @@ The [Agent Skills specification](https://agentskills.io/specification) defines t
 ## Target-Specific Packaging
 
 - **Repository/folder installation:** ship the skill directory with all referenced files and document the target agent's actual installation path. A GitHub repository is a distribution source, not proof that every client installs it automatically.
-- **Claude custom upload:** the [current custom skill guide](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills) documents a ZIP containing the skill folder with SKILL.md. Follow that client's current upload rules and verify the artifact on the intended account. Do not rename an arbitrary archive to .skill and assume it will work.
+- **Claude custom upload:** the [current custom skill guide](https://support.agents.com/en/articles/12512198-how-to-create-custom-skills) documents a ZIP containing the skill folder with SKILL.md. Follow that client's current upload rules and verify the artifact on the intended account. Do not rename an arbitrary archive to .skill and assume it will work.
 - **Other clients:** verify their accepted format and resource-loading behavior independently.
 
 Inspect the finished archive rather than only the working directory. Check the folder name, SKILL.md frontmatter, relative links, included source files, and variant inventory. Exclude local caches, hidden credentials, and source files outside the permitted distribution scope.

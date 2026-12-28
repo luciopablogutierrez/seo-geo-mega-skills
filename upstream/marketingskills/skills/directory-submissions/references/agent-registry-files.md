@@ -57,6 +57,6 @@ The registry's docs say aggregators pull from its API, so publishing there first
 - [What is glama.json](https://glama.ai/blog/2025-07-08-what-is-glamajson)
 - [Releasing Gemini CLI extensions](https://geminicli.com/docs/extensions/releasing/)
 - [Cursor plugins](https://cursor.com/docs/plugins)
-- [Publishing the agent runtime plugins](https://code.claude.com/docs/en/plugins/publish.md)
+- [Publishing the agent runtime plugins](https://code.agents.com/docs/en/plugins/publish.md)
 - [skills.sh FAQ](https://skills.sh/docs/faq)
 - [ClawHub](https://github.com/openclaw/clawhub) and [MCP Market submit](https://mcpmarket.com/submit)

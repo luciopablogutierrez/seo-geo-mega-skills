@@ -38,15 +38,38 @@ from seo_geo_mega_skills.decision import MODELS  # noqa: E402
 
 UPSTREAM_DIR = ROOT / "upstream"
 SUPPORTED_MODELS = list(MODELS.keys())
-ALLOWED_EXTENSIONS = {".md", ".json", ".yml", ".yaml", ".txt", ".csv"}
+ALLOWED_EXTENSIONS = {
+    ".md",
+    ".json",
+    ".yml",
+    ".yaml",
+    ".txt",
+    ".csv",
+    ".py",
+    ".sh",
+    ".ps1",
+    ".js",
+    ".cjs",
+    ".mjs",
+    ".html",
+}
 
 UPSTREAMS: dict[str, dict[str, Any]] = {
     "claude-seo": {
         "repo": "AgriciDaniel/claude-seo",
         "license": "MIT",
-        "include_prefixes": ["skills/", "agents/", "docs/", "schema/"],
-        "include_files": ["LICENSE", "README.md"],
-        "description": "SEO checks, agents and reporting framework",
+        "include_prefixes": [
+            "skills/",
+            "agents/",
+            "docs/",
+            "schema/",
+            "scripts/",
+            "extensions/",
+            "hooks/",
+            "data/",
+        ],
+        "include_files": ["LICENSE", "README.md", "requirements.txt", "scripts/claude-seo"],
+        "description": "SEO checks, agents, scripts, extensions and reporting framework",
     },
     "marketingskills": {
         "repo": "coreyhaines31/marketingskills",
@@ -65,9 +88,18 @@ UPSTREAMS: dict[str, dict[str, Any]] = {
     "geo-seo-claude": {
         "repo": "zubair-trabzada/geo-seo-claude",
         "license": "MIT",
-        "include_prefixes": ["skills/", "agents/", "geo/", "docs/", "schema/", "templates/", "examples/"],
-        "include_files": ["LICENSE", "README.md"],
-        "description": "GEO / AI search audit skills, agents and scoring methodology",
+        "include_prefixes": [
+            "skills/",
+            "agents/",
+            "geo/",
+            "docs/",
+            "schema/",
+            "templates/",
+            "examples/",
+            "scripts/",
+        ],
+        "include_files": ["LICENSE", "README.md", "requirements.txt"],
+        "description": "GEO / AI search audit skills, agents, scripts and scoring methodology",
     },
 }
 
@@ -75,13 +107,18 @@ UPSTREAMS: dict[str, dict[str, Any]] = {
 REPLACEMENTS: list[tuple[str, str]] = [
     ("${CLAUDE_PLUGIN_ROOT}", "{SKILL_ROOT}"),
     ("CLAUDE_PLUGIN_ROOT", "SKILL_ROOT"),
+    ("CLAUDE_PLUGIN_DATA", "SKILL_DATA"),
     ("Claude Code", "the agent runtime"),
     ("Claude Desktop", "the desktop agent"),
     ("claude mcp add", "mcp add"),
+    ("WebSearch", "web-search"),
     ("`WebFetch`", "`web-fetch`"),
     ("WebFetch", "web-fetch"),
-    (".claude/", ".agents/"),
+    ("CLAUDE_DIR", "AGENT_DIR"),
     (".claude-plugin/", ".agents-plugin/"),
+    (".claude/", ".agents/"),
+    ('"${HOME}/.claude"', '"${HOME}/.agents"'),
+    (".claude", ".agents"),
 ]
 
 
@@ -207,8 +244,15 @@ def sync_from_tarball(
                 text = file_bytes.decode("utf-8")
             except UnicodeDecodeError:
                 continue
-            is_root_doc = relative in ("README.md", "LICENSE") or relative.endswith("/LICENSE")
-            if relative.lower().endswith(".md") and not is_root_doc:
+            is_license = relative == "LICENSE" or relative.endswith("/LICENSE")
+            is_readme = relative.lower().endswith("readme.md")
+            if is_license:
+                pass
+            elif is_readme:
+                # Keep upstream README prose, but drop runtime-specific references.
+                for old, new in REPLACEMENTS:
+                    text = text.replace(old, new)
+            elif relative.lower().endswith(".md"):
                 text = normalize_markdown(
                     text,
                     repo=repo,
@@ -218,6 +262,8 @@ def sync_from_tarball(
                     default_name=Path(relative).parent.name,
                 )
             target.write_text(text, encoding="utf-8")
+            if member.mode & 0o111:
+                target.chmod(target.stat().st_mode | 0o111)
             extracted.append(relative)
     return {
         "name": name,

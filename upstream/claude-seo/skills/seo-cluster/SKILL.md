@@ -52,17 +52,17 @@ Audit Mode pass instead of an O(N^2) pairwise SERP overlap matrix:
    (plus homepage render and sitemap discovery) and `{domain}-audit/raw/keyword-discovery.json`
    (or run `"{SKILL_ROOT}/scripts/claude-seo" run keyword_discover.py --crawl {domain}-audit/raw/crawl-summary.json --json`)
    to infer core offerings, brand terms, seed topics, and existing URLs.
-2. **Query cap:** Spend at most **8-12 WebSearch calls** total (unless paid
+2. **Query cap:** Spend at most **8-12 web-search calls** total (unless paid
    DataForSEO data is explicitly provided by the orchestrator).
 3. **Keyword Opportunity Table (15-25 rows):** Emit `keyword`, `cluster`,
    `intent`, `est_difficulty`, `opportunity`, `search_volume`, `difficulty_score`,
    `current_position`, `current_ranking`, `serp_features`, `recommended_action`,
-   and `target_url`. Under zero-paid-tool WebSearch fallback, set `search_volume`,
+   and `target_url`. Under zero-paid-tool web-search fallback, set `search_volume`,
    `difficulty_score`, and `current_position` strictly to `null` (never
-   `"unmeasured (WebSearch)"` or invented numbers) and infer qualitative
+   `"unmeasured (web-search)"` or invented numbers) and infer qualitative
    `est_difficulty` and `opportunity` from top-10 SERP competition.
 4. **PAA & Question Queries:** Extract live People Also Ask questions when visible;
-   when WebSearch snippets hide Google PAA boxes, run a question-mining fallback
+   when web-search snippets hide Google PAA boxes, run a question-mining fallback
    ("how/what/why/vs/pricing" queries + forum titles + `keyword_discover.py`) and
    label the fallback explicitly. Tag each question with `source_type`
    (`"live_serp_paa" | "autocomplete_or_forum" | "inferred_question"`),
@@ -80,7 +80,7 @@ Audit Mode pass instead of an O(N^2) pairwise SERP overlap matrix:
 
 ### Step 1: Seed Keyword Expansion
 
-Expand the seed keyword into 30-50 variants using WebSearch:
+Expand the seed keyword into 30-50 variants using web-search:
 
 1. **Related searches**: Search the seed, extract "related searches" and "people also search for"
 2. **People Also Ask (PAA)**: Extract all PAA questions from SERP results
@@ -128,9 +128,9 @@ Do not merge a chain of related pairs into one post without checking every pair
 in that proposed post.
 
 **DataForSEO integration:** If DataForSEO MCP is available, use `serp_organic_live_advanced`
-instead of WebSearch for SERP data. Run `"{SKILL_ROOT}/scripts/claude-seo" run dataforseo_costs.py check serp_organic_live_advanced --count N`
+instead of web-search for SERP data. Run `"{SKILL_ROOT}/scripts/claude-seo" run dataforseo_costs.py check serp_organic_live_advanced --count N`
 before each batch. If `"status": "needs_approval"`, show cost estimate and ask user.
-If `"status": "blocked"`, fall back to WebSearch.
+If `"status": "blocked"`, fall back to web-search.
 
 ### Step 3: Intent Classification
 
@@ -356,11 +356,11 @@ After cluster planning or execution completes, offer:
 |-------|-------|------------|
 | "No seed keyword provided" | Missing argument | Prompt user for seed keyword or URL |
 | "Insufficient keyword variants" | Expansion yielded < 15 keywords | Run second expansion pass with PAA questions |
-| "SERP data unavailable" | WebSearch and DataForSEO both failing | Retry after 30s; if persistent, use intent-only clustering with warning |
+| "SERP data unavailable" | web-search and DataForSEO both failing | Retry after 30s; if persistent, use intent-only clustering with warning |
 | "No strategy file found" | `--from strategy` but no plan exists | Prompt user to run `/seo plan` first |
 | "cluster-plan.json not found" | Execute without planning | Prompt user to run `/seo cluster plan` first |
 | "claude-blog not installed" | Execute attempted without blog skill | Generate content briefs instead; suggest installation |
-| "DataForSEO budget exceeded" | Cost check returned "blocked" | Fall back to WebSearch; inform user |
+| "DataForSEO budget exceeded" | Cost check returned "blocked" | Fall back to web-search; inform user |
 | "Duplicate primary keywords" | Cannibalization detected | Merge affected posts or reassign keywords |
 | "Orphan page detected" | Post missing incoming links | Add links from nearest cluster siblings |
 | "Resume state corrupted" | Mismatch between plan and output | Rebuild state from output directory scan |

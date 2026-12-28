@@ -1,21 +1,21 @@
 {
-  "updated_at": "2026-12-28T00:38:38Z",
+  "updated_at": "2026-12-28T00:44:21Z",
   "repos": {
     "claude-seo": {
       "name": "claude-seo",
       "repo": "AgriciDaniel/claude-seo",
       "sha": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "license": "MIT",
-      "description": "SEO checks, agents and reporting framework",
-      "file_count": 206
+      "description": "SEO checks, agents, scripts, extensions and reporting framework",
+      "file_count": 356
     },
     "geo-seo-claude": {
       "name": "geo-seo-claude",
       "repo": "zubair-trabzada/geo-seo-claude",
       "sha": "989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c",
       "license": "MIT",
-      "description": "GEO / AI search audit skills, agents and scoring methodology",
-      "file_count": 40
+      "description": "GEO / AI search audit skills, agents, scripts and scoring methodology",
+      "file_count": 52
     },
     "marketingskills": {
       "name": "marketingskills",
@@ -23,7 +23,7 @@
       "sha": "52e78c716af775e50b80f72025413872aa0b09b5",
       "license": "MIT",
       "description": "Marketing skill catalog (SKILL.md format)",
-      "file_count": 448
+      "file_count": 481
     },
     "open-seo-mcp-claude-skills": {
       "name": "open-seo-mcp-claude-skills",

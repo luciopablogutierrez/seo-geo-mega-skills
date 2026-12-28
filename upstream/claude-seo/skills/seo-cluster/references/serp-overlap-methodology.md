@@ -34,7 +34,7 @@ content architecture rather than relying on keyword text similarity or stemming.
 ### Step 1: Collect SERP Data
 
 For each keyword in the candidate set, retrieve the top 10 organic results:
-- Use WebSearch or DataForSEO `serp_organic_live_advanced`
+- Use web-search or DataForSEO `serp_organic_live_advanced`
 - Extract only organic result URLs (ignore ads, featured snippets, PAA, knowledge panels)
 - Keep URLs in organic ranking order and save them once per keyword.
 - Page one often shows fewer than 10 organic results because SERP features take
@@ -171,7 +171,7 @@ compared below depth 10 can carry one decimal (6.7).
 
 1. **DataForSEO** (if available): Most reliable, consistent SERP data. Use
    `serp_organic_live_advanced` with `location_code: 2840` (US) and `language_code: "en"`.
-2. **WebSearch** (fallback): Adequate for clustering but results may vary by session.
+2. **web-search** (fallback): Adequate for clustering but results may vary by session.
    Run multiple searches for the same keyword and use the most common result set.
 
 ## Caching

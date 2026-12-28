@@ -90,7 +90,7 @@ Opera and Comet agent actions is unverified.
    `core/config/default-config.js` and `core/audits/agentic/` for the new tag.
 3. WebMCP: the spec's last commit (webmachinelearning/webmcp), chromestatus
    feature 5117755740913664, learn.chatgpt.com/docs/webmcp.
-4. Bots: developers.openai.com/api/docs/bots, support.claude.com crawler
+4. Bots: developers.openai.com/api/docs/bots, support.agents.com crawler
    article, docs.perplexity.ai/guides/bots, Google's user-triggered fetchers
    page.
 5. Drafts: datatracker.ietf.org for webbotauth and aipref.

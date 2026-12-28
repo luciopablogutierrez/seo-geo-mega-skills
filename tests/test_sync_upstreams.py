@@ -46,6 +46,21 @@ def test_normalize_markdown_rewrites_runtime_specifics():
     assert "claude mcp add" not in output
     assert "WebFetch" not in output
     assert ".claude/" not in output
+    assert "WebSearch" not in normalize_markdown(
+        "Use WebSearch and .claude/settings.json\n",
+        repo="owner/repo",
+        relative_path="skills/x/SKILL.md",
+        sha="deadbeef",
+    )
+    update_md = normalize_markdown(
+        'CLAUDE_DIR="${HOME}/.claude"\ncp -r "$CLAUDE_DIR/x" ~/.claude/skills/x\n',
+        repo="owner/repo",
+        relative_path="skills/geo-update/SKILL.md",
+        sha="deadbeef",
+    )
+    assert "CLAUDE_DIR" not in update_md
+    assert ".claude" not in update_md
+    assert 'AGENT_DIR="${HOME}/.agents"' in update_md
     assert "{SKILL_ROOT}" in output
     assert "mcp add" in output
     assert "upstream_repo: \"owner/repo\"" in output
@@ -63,15 +78,21 @@ def test_sync_from_tarball_filters_and_normalizes(tmp_path: Path):
         "skills/my-skill/SKILL.md": b"---\nname: my-skill\ndescription: \"Useful skill\"\n---\n# Body Claude Code\n",
         "skills/my-skill/references/guide.md": b"# Guide\n",
         "skills/my-skill/logo.png": b"\x89PNG",
-        "scripts/ignored.py": b"print('x')\n",
+        "scripts/check.py": b"print('x')\n",
+        "scripts/claude-seo": b"#!/usr/bin/env bash\n",
+        "requirements.txt": b"requests>=2\n",
+        "tools/ignored.py": b"print('ignored')\n",
     })
     record = sync_from_tarball("claude-seo", payload, sha="abc123", upstream_dir=tmp_path)
     dest = tmp_path / "claude-seo"
-    assert record["file_count"] == 4
+    assert record["file_count"] == 7
     assert (dest / "LICENSE").read_text() == "MIT License\n"
     assert (dest / "README.md").read_text() == "# Upstream\n"
     assert not (dest / "skills/my-skill/logo.png").exists()
-    assert not (dest / "scripts/ignored.py").exists()
+    assert (dest / "scripts/check.py").exists()
+    assert (dest / "scripts/claude-seo").exists()
+    assert (dest / "requirements.txt").exists()
+    assert not (dest / "tools/ignored.py").exists()
     skill_text = (dest / "skills/my-skill/SKILL.md").read_text()
     assert "name: my-skill" in skill_text
     assert "description: \"Useful skill\"" in skill_text

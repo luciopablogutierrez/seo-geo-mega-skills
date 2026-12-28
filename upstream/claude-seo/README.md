@@ -1,5 +1,5 @@
 <!--
-  Claude SEO (claude-seo): free, open-source SEO audit plugin for Claude Code by Agrici Daniel.
+  Claude SEO (claude-seo): free, open-source SEO audit plugin for the agent runtime by Agrici Daniel.
   Technical SEO, Core Web Vitals, E-E-A-T, Schema.org, AI search (GEO), local SEO, e-commerce and international SEO.
   30 sub-skills and 20 specialist agents. MIT licensed.
 -->
@@ -9,7 +9,7 @@
 <h1 align="center">Claude SEO</h1>
 
 <p align="center">
-  <b>Free, open-source SEO audits inside <a href="https://claude.com/product/claude-code">Claude Code</a>.</b><br />
+  <b>Free, open-source SEO audits inside <a href="https://claude.com/product/claude-code">the agent runtime</a>.</b><br />
   Rank higher in Google and get cited by AI search.
 </p>
 
@@ -25,7 +25,7 @@
 
 <p align="center">
   <a href="https://github.com/AgriciDaniel/claude-seo/actions/workflows/ci.yml"><img src="https://github.com/AgriciDaniel/claude-seo/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="https://claude.com/product/claude-code"><img src="https://img.shields.io/badge/Claude%20Code-Plugin-blue" alt="Claude Code plugin" /></a>
+  <a href="https://claude.com/product/claude-code"><img src="https://img.shields.io/badge/Claude%20Code-Plugin-blue" alt="the agent runtime plugin" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
   <a href="https://github.com/AgriciDaniel/claude-seo/releases"><img src="https://img.shields.io/github/v/release/AgriciDaniel/claude-seo" alt="Version" /></a>
   <a href="tests/"><img src="https://img.shields.io/badge/tests-4773%20passing-brightgreen" alt="Tests" /></a>
@@ -37,7 +37,7 @@
   <a href="https://trendshift.io/repositories/21053"><img src="https://trendshift.io/api/badge/repositories/21053" alt="AgriciDaniel/claude-seo on Trendshift: GitHub Trending #12 Repository Of The Day" width="250" height="55" /></a>
 </p>
 
-**Claude SEO is a free SEO plugin for Claude Code.** Give it any website and it runs a full SEO audit in 10 to 15 minutes, then hands you a clear action plan, sorted by what matters most.
+**Claude SEO is a free SEO plugin for the agent runtime.** Give it any website and it runs a full SEO audit in 10 to 15 minutes, then hands you a clear action plan, sorted by what matters most.
 
 It checks everything a good SEO consultant would:
 
@@ -62,13 +62,13 @@ Two videos. The tour takes under four minutes: Coral, Violet and Red install Cla
   <a href="https://www.youtube.com/watch?v=1VQvcKMcVsk">The tour (4 min)</a> · <a href="https://www.youtube.com/watch?v=ahcFBHCOk_Y">The masterclass (47 min)</a>
 </p>
 
-Type `/seo` in Claude Code to see every command:
+Type `/seo` in the agent runtime to see every command:
 
-<img src="screenshots/seo-command-demo.webp" width="1040" height="678" alt="Typing /seo in Claude Code: the plugin lists every command, from /seo audit to /seo setup" />
+<img src="screenshots/seo-command-demo.webp" width="1040" height="678" alt="Typing /seo in the agent runtime: the plugin lists every command, from /seo audit to /seo setup" />
 
 Run a full audit and watch the agents fan out across the site:
 
-<img src="screenshots/seo-audit-demo.webp" width="1040" height="678" alt="Running /seo audit in Claude Code: a local crawl, twelve specialist agents in parallel, then category scores and the report files" />
+<img src="screenshots/seo-audit-demo.webp" width="1040" height="678" alt="Running /seo audit in the agent runtime: a local crawl, twelve specialist agents in parallel, then category scores and the report files" />
 
 [Watch the full demo on YouTube](https://www.youtube.com/watch?v=COMnNlUakQk)
 
@@ -159,7 +159,7 @@ The project's own site, [claude-seo.md](https://claude-seo.md), audited with Cla
 | | Doing it by hand | Hiring an agency | SEO audit software | **Claude SEO** |
 |---|---|---|---|---|
 | **Time per audit** | 4 to 8 hours | 1 to 3 weeks | 10 to 45 minutes | **10 to 15 minutes** |
-| **Cost** | Billable hours | $2k to $15k+ per project | $99 to $999 a month | **Free, with your Claude Code plan** |
+| **Cost** | Billable hours | $2k to $15k+ per project | $99 to $999 a month | **Free, with your the agent runtime plan** |
 | **Consistent checks** | Depends on who does it | Depends on the team | Yes | **Same checklist every time** |
 | **What you get** | A spreadsheet or PDF | A slide deck | A dashboard and CSV exports | **Markdown, PDF and JSON files you keep** |
 | **Your data stays with you** | Yes | No | No | **Yes, it runs on your machine** |
@@ -206,7 +206,7 @@ Want the details? Read the [methodology](skills/seo/references/thinking-framewor
 
 <img src="assets/readme/v3/install.svg" width="1200" height="420" alt="Installing Claude SEO: add the marketplace, install the plugin, 30 skills and 20 agents arrive, /seo setup readies the browser, then /seo audit starts the first level." />
 
-You need [Claude Code](https://claude.com/product/claude-code) 1.0.33 or newer. Run these three commands inside it:
+You need [the agent runtime](https://claude.com/product/claude-code) 1.0.33 or newer. Run these three commands inside it:
 
 ```bash
 /plugin marketplace add AgriciDaniel/claude-seo
@@ -220,18 +220,18 @@ You need [Claude Code](https://claude.com/product/claude-code) 1.0.33 or newer. 
 <summary><b>Codex (limited, untested)</b></summary>
 <br />
 
-Claude SEO is built and tested for Claude Code. The repository also carries a Codex plugin manifest ([`.codex-plugin/plugin.json`](.codex-plugin/plugin.json)) and a Codex repo marketplace ([`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json)), so Codex can install it:
+Claude SEO is built and tested for the agent runtime. The repository also carries a Codex plugin manifest ([`.codex-plugin/plugin.json`](.codex-plugin/plugin.json)) and a Codex repo marketplace ([`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json)), so Codex can install it:
 
 ```bash
 codex plugin marketplace add AgriciDaniel/claude-seo
 ```
 
-Then install Claude SEO from the Codex plugin browser. Read the limits first, because Codex does not run everything the Claude Code install runs:
+Then install Claude SEO from the Codex plugin browser. Read the limits first, because Codex does not run everything the the agent runtime install runs:
 
 - **Skills load.** In Codex you call a skill by typing `$` or `@` and picking `seo`, not with `/seo`. Ask it to run setup once, then to audit your site.
-- **The 20 sub-agents do not.** They are Claude Code subagent definitions in `agents/`. The Codex plugin docs say nothing about loading that folder, so a full audit does not fan out to them.
-- **The guard hooks do not run.** `hooks/hooks.json` holds three Claude Code guards: credential-file isolation, the DataForSEO spend and budget gate, and the PostHog read-only gate. The Codex manifest sets `"hooks": {}` so Codex does not load them, because their matchers use Claude Code tool names and they pass arguments in a form the Codex hooks docs do not describe. Under Codex the plugin adds no guard against reading your credential files under `~/.config/claude-seo/`, does not hold paid DataForSEO calls to your claude-seo budget, and does not limit PostHog to read-only queries. Rely on Codex's own sandbox and approval settings, and set spending limits at DataForSEO itself if you connect it.
-- **The bundled tools need `CLAUDE_PLUGIN_ROOT`.** Skills run `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo"`. Claude Code fills that path in. Codex documents the variable only for hook commands, not for the shell commands a skill runs. If a tool call fails with `/scripts/claude-seo: No such file or directory`, start Codex with `CLAUDE_PLUGIN_ROOT` set to the installed copy. Codex keeps one folder per installed version, so the path is `~/.codex/plugins/cache/agricidaniel-claude-seo/claude-seo/<version>/`, where `<version>` is the version you installed. Run `ls ~/.codex/plugins/cache/agricidaniel-claude-seo/claude-seo/` to see the folder name, and set the variable again after each update. This workaround is untested.
+- **The 20 sub-agents do not.** They are the agent runtime subagent definitions in `agents/`. The Codex plugin docs say nothing about loading that folder, so a full audit does not fan out to them.
+- **The guard hooks do not run.** `hooks/hooks.json` holds three the agent runtime guards: credential-file isolation, the DataForSEO spend and budget gate, and the PostHog read-only gate. The Codex manifest sets `"hooks": {}` so Codex does not load them, because their matchers use the agent runtime tool names and they pass arguments in a form the Codex hooks docs do not describe. Under Codex the plugin adds no guard against reading your credential files under `~/.config/claude-seo/`, does not hold paid DataForSEO calls to your claude-seo budget, and does not limit PostHog to read-only queries. Rely on Codex's own sandbox and approval settings, and set spending limits at DataForSEO itself if you connect it.
+- **The bundled tools need `SKILL_ROOT`.** Skills run `"{SKILL_ROOT}/scripts/claude-seo"`. the agent runtime fills that path in. Codex documents the variable only for hook commands, not for the shell commands a skill runs. If a tool call fails with `/scripts/claude-seo: No such file or directory`, start Codex with `SKILL_ROOT` set to the installed copy. Codex keeps one folder per installed version, so the path is `~/.codex/plugins/cache/agricidaniel-claude-seo/claude-seo/<version>/`, where `<version>` is the version you installed. Run `ls ~/.codex/plugins/cache/agricidaniel-claude-seo/claude-seo/` to see the folder name, and set the variable again after each update. This workaround is untested.
 
 </details>
 
@@ -270,7 +270,7 @@ git clone --depth 1 https://github.com/AgriciDaniel/claude-seo.git
 powershell -ExecutionPolicy Bypass -File claude-seo\install.ps1
 ```
 
-> **Why `git clone` instead of `irm | iex`?** Claude Code's own security guardrails flag `irm ... | iex` as a supply chain risk: downloading and executing remote code without verification. The `git clone` approach lets you inspect `claude-seo\install.ps1` before running it.
+> **Why `git clone` instead of `irm | iex`?** the agent runtime's own security guardrails flag `irm ... | iex` as a supply chain risk: downloading and executing remote code without verification. The `git clone` approach lets you inspect `claude-seo\install.ps1` before running it.
 
 </details>
 
@@ -281,7 +281,7 @@ powershell -ExecutionPolicy Bypass -File claude-seo\install.ps1
 **Your first audit:**
 
 ```bash
-claude                                   # start Claude Code
+claude                                   # start the agent runtime
 
 /seo audit https://example.com           # full site audit with a prioritized plan
 /seo page https://example.com/pricing    # one page, in depth
@@ -296,7 +296,7 @@ claude                                   # start Claude Code
 <summary><b>What is Claude SEO?</b></summary>
 <br />
 
-A free, open-source SEO audit tool that runs inside Claude Code. It checks technical SEO, Core Web Vitals, content quality, Schema.org structured data, AI search readiness, local SEO, e-commerce and international SEO, then gives you a prioritized action plan. It follows Google's own documentation, including the [AI Optimization Guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).
+A free, open-source SEO audit tool that runs inside the agent runtime. It checks technical SEO, Core Web Vitals, content quality, Schema.org structured data, AI search readiness, local SEO, e-commerce and international SEO, then gives you a prioritized action plan. It follows Google's own documentation, including the [AI Optimization Guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).
 
 </details>
 
@@ -304,7 +304,7 @@ A free, open-source SEO audit tool that runs inside Claude Code. It checks techn
 <summary><b>Is it really free?</b></summary>
 <br />
 
-Yes. It is MIT licensed, with no per-site pricing, no usage limits and no tracking. You only need Claude Code. A few optional extensions connect to paid services where you bring your own account, but everything works without them.
+Yes. It is MIT licensed, with no per-site pricing, no usage limits and no tracking. You only need the agent runtime. A few optional extensions connect to paid services where you bring your own account, but everything works without them.
 
 </details>
 
@@ -344,7 +344,7 @@ Crawlers like Screaming Frog crawl faster and deeper, and big SEO suites have th
 <summary><b>Does my data leave my computer?</b></summary>
 <br />
 
-Claude SEO runs inside Claude Code, so the pages and data it analyzes are sent to Claude, Anthropic's model, the same as anything else you work on in Claude Code. Reports are saved as files on your machine. No SEO service or other third party sees your data unless you connect an extension or API yourself. Besides the site you audit, some checks read public sources such as Wikipedia, Reddit and Common Crawl. See [PRIVACY.md](PRIVACY.md) for the full list.
+Claude SEO runs inside the agent runtime, so the pages and data it analyzes are sent to Claude, Anthropic's model, the same as anything else you work on in the agent runtime. Reports are saved as files on your machine. No SEO service or other third party sees your data unless you connect an extension or API yourself. Besides the site you audit, some checks read public sources such as Wikipedia, Reddit and Common Crawl. See [PRIVACY.md](PRIVACY.md) for the full list.
 
 </details>
 
@@ -352,7 +352,7 @@ Claude SEO runs inside Claude Code, so the pages and data it analyzes are sent t
 <summary><b>Good to know: requirements, limits and uninstall</b></summary>
 <br />
 
-**Requirements.** Claude Code 1.0.33 or newer, Python 3.11 to 3.14, and Node.js on your `PATH`. The plugin's hooks, including the security and DataForSEO budget guard, are started through `node` and do not run without it. Extensions that install an MCP server or Unlighthouse need Node.js 22 or newer. `/seo setup` installs the headless browser for you.
+**Requirements.** the agent runtime 1.0.33 or newer, Python 3.11 to 3.14, and Node.js on your `PATH`. The plugin's hooks, including the security and DataForSEO budget guard, are started through `node` and do not run without it. Extensions that install an MCP server or Unlighthouse need Node.js 22 or newer. `/seo setup` installs the headless browser for you.
 
 **Cost of a full audit.** All 20 specialist agents default to Sonnet for faster, more affordable parallel audits; a full `/seo audit` still uses more of your Claude plan than a single-page check. You can change any agent's model in its file under [`agents/`](agents/).
 
@@ -365,7 +365,7 @@ git clone --depth 1 https://github.com/AgriciDaniel/claude-seo.git
 bash claude-seo/uninstall.sh
 ```
 
-Uninstalling removes the skills and agents only. Credentials and DataForSEO spend records in `~/.config/claude-seo/` and extension MCP server entries in `~/.claude.json` are left in place: delete that folder yourself, and remove each MCP entry with that extension's `uninstall.sh` or `claude mcp remove <name>`.
+Uninstalling removes the skills and agents only. Credentials and DataForSEO spend records in `~/.config/claude-seo/` and extension MCP server entries in `~/.agents.json` are left in place: delete that folder yourself, and remove each MCP entry with that extension's `uninstall.sh` or `claude mcp remove <name>`.
 
 </details>
 
@@ -420,7 +420,7 @@ Built by **[Agrici Daniel](https://agricidaniel.com/about)**, AI Workflow Archit
 <p align="center">Claude SEO is free. Pro members get Home and keep this project going.</p>
 
 <p align="center">
-  <a href="https://www.youtube.com/@AgriciDaniel"><img src="assets/readme/btn-youtube.svg" width="137" height="44" alt="Claude Code tutorials and demos on YouTube" /></a>
+  <a href="https://www.youtube.com/@AgriciDaniel"><img src="assets/readme/btn-youtube.svg" width="137" height="44" alt="the agent runtime tutorials and demos on YouTube" /></a>
   <a href="https://www.skool.com/ai-marketing-hub"><img src="assets/readme/btn-hub.svg" width="210" height="44" alt="AI Marketing Hub, the free community on Skool" /></a>
   <a href="https://www.skool.com/ai-marketing-hub-pro"><img src="assets/readme/btn-pro.svg" width="155" height="44" alt="AI Marketing Hub Pro" /></a>
 </p>

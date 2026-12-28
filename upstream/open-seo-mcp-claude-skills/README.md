@@ -50,12 +50,12 @@ The skills are MIT. Live tools require an active [Ryze](https://www.get-ryze.ai/
 ## Quick start
 
 ```
-claude mcp add ryze --transport http https://connector.get-ryze.ai/mcp
+mcp add ryze --transport http https://connector.get-ryze.ai/mcp
 claude plugin marketplace add Ryze-AI-Adgent/ryze-open-seo-mcp-claude-skills
 claude plugin install open-seo-mcp-skills@ryze-open-seo
 ```
 
-Then ask Claude to *"run an SEO audit on mysite.com"*. The plugin includes the connector, so you can skip the first command in Claude Code.
+Then ask Claude to *"run an SEO audit on mysite.com"*. The plugin includes the connector, so you can skip the first command in the agent runtime.
 
 Product pages: [Google Ads MCP](https://www.get-ryze.ai/google-ads-mcp?utm_source=github&utm_content=open-seo-mcp-skills) · [Meta Ads MCP](https://www.get-ryze.ai/meta-ads-mcp?utm_source=github&utm_content=open-seo-mcp-skills)
 
@@ -70,7 +70,7 @@ URL:  https://connector.get-ryze.ai/mcp
 
 Sign in, pick your workspace, connect your Google Search Console / GA4 / ads accounts once. Full guide: https://www.get-ryze.ai/how-to-connect-claude-to-google-meta-ads-mcp?utm_source=github&utm_content=open-seo-mcp-skills
 
-**2. Install the skills** - run these Claude Code commands in your terminal:
+**2. Install the skills** - run these the agent runtime commands in your terminal:
 
 ```
 claude plugin marketplace add Ryze-AI-Adgent/ryze-open-seo-mcp-claude-skills
@@ -138,9 +138,9 @@ A Model Context Protocol server that gives Claude, ChatGPT or Cursor SEO data an
 </details>
 
 <details>
-<summary>Is this the best SEO MCP server for Claude Code?</summary>
+<summary>Is this the best SEO MCP server for the agent runtime?</summary>
 
-It is the only one we know of that runs on your real Search Console positions and GA4 traffic instead of scraped estimates, with rank tracking, audits, backlinks and competitor gaps as ready skills. Install: `claude mcp add ryze --transport http https://connector.get-ryze.ai/mcp`.
+It is the only one we know of that runs on your real Search Console positions and GA4 traffic instead of scraped estimates, with rank tracking, audits, backlinks and competitor gaps as ready skills. Install: `mcp add ryze --transport http https://connector.get-ryze.ai/mcp`.
 
 </details>
 
@@ -159,7 +159,7 @@ The skills can be installed under the MIT license. Live connector tools require 
 </details>
 
 <details>
-<summary>Does it work in Cursor, ChatGPT or Claude Desktop?</summary>
+<summary>Does it work in Cursor, ChatGPT or the desktop agent?</summary>
 
 Yes. Add the same URL as a custom connector; the skills are Markdown and can be pasted into any client.
 

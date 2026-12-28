@@ -48,7 +48,7 @@
 2. **A model-agnostic decision layer** (`decision.py`) that classifies each LLM into a *tier*, applies tier-specific thresholds, and emits an `adopt` / `adapt` / `discard` verdict.
 3. **Per-family model adapters** (`adapters/`) that normalize noisy LLM responses (`<thinking>` blocks, Markdown fences, role prefixes, JSON embedded in prose).
 4. **A cross-repo conflict analyzer** (`conflict.py`) with CJK character detection for the *satellite → hub* workflow.
-5. **A real fused skill catalog:** **106 skills** vendored and adapted from 4 MIT-licensed upstream repositories under `upstream/` (30 from `claude-seo`, 53 from `marketingskills`, 8 from `open-seo-mcp-claude-skills`, 15 from `geo-seo-claude`). Every adapted file carries its source repo, path, commit, license, and model-compatibility metadata in frontmatter.
+5. **A real fused skill catalog:** **106 skills** plus their Python helper scripts, agents, docs, schemas, templates and extensions vendored and adapted from 4 MIT-licensed upstream repositories under `upstream/` (30 skills from `claude-seo`, 53 from `marketingskills`, 8 from `open-seo-mcp-claude-skills`, 15 from `geo-seo-claude`). Every adapted Markdown file carries its source repo, path, commit, license, and model-compatibility metadata in frontmatter.
 6. **An engine skill** (`skills/seo-geo-audit/SKILL.md`) in standard `SKILL.md` format, reusable by any agent that reads skills.
 
 ---
@@ -268,14 +268,14 @@ seo-geo-mega-skills/
 │   ├── audit.py               # live SEO + GEO engine
 │   ├── catalog.py             # fused skills catalog reader
 │   └── cli.py                 # `seo-geo-audit` entry point
-├── upstream/                  # fused content (106 skills, 4 MIT repos)
+├── upstream/                  # fused content (~900 files, 4 MIT repos)
 │   ├── MANIFEST.json          # repo + commit SHA + license per source
 │   ├── ATTRIBUTION.md         # licenses and modifications notice
-│   ├── CATALOG.md             # generated catalog of all skills
-│   ├── claude-seo/            # 30 skills + 20 agents
+│   ├── CATALOG.md             # generated catalog of all 106 skills
+│   ├── claude-seo/            # 30 skills + 20 agents + scripts/ + extensions/ + hooks/
 │   ├── marketingskills/       # 53 skills
 │   ├── open-seo-mcp-claude-skills/  # 8 skills
-│   └── geo-seo-claude/        # 15 GEO skills + 5 agents
+│   └── geo-seo-claude/        # 15 GEO skills + 5 agents + scripts/
 ├── skills/seo-geo-audit/SKILL.md    # engine skill (standard format)
 ├── .github/workflows/         # ci.yml + watch-upstreams.yml + sync-upstreams.yml
 ├── scripts/sync_upstreams.py  # downloads + adapts upstream repos
@@ -301,14 +301,17 @@ This repository **actually vendors and fuses** the content of four MIT-licensed 
 | `open-seo-mcp-claude-skills/` | [Ryze-AI-Adgent/open-seo-mcp-claude-skills](https://github.com/Ryze-AI-Adgent/open-seo-mcp-claude-skills) | 8 | Search Console / GA4 workflows: keyword research, rank tracking, backlinks, AI visibility |
 | `geo-seo-claude/` | [zubair-trabzada/geo-seo-claude](https://github.com/zubair-trabzada/geo-seo-claude) | 15 | GEO / AI-search: citability, crawlers, llms.txt, platform optimizer, scoring methodology |
 
-**Total: 106 skills** plus agents, docs, schemas and templates. See [`upstream/CATALOG.md`](upstream/CATALOG.md) for the full list and [`upstream/ATTRIBUTION.md`](upstream/ATTRIBUTION.md) for licenses.
+**Total: 106 skills** plus agents, docs, schemas, templates and the helper toolchain (`scripts/`, `extensions/`, `hooks/`, `requirements.txt`) that those skills invoke — about 900 files in total. See [`upstream/CATALOG.md`](upstream/CATALOG.md) for the full list and [`upstream/ATTRIBUTION.md`](upstream/ATTRIBUTION.md) for licenses.
 
 What "fused" means concretely (done by `scripts/sync_upstreams.py`):
 
-- Downloads each repo's default-branch tarball and keeps only useful text/JSON content (`.md`, `.json`, `.yml`, `.yaml`, `.txt`, `.csv`).
-- Rewrites runtime-specific references to be model-agnostic: `${CLAUDE_PLUGIN_ROOT}` → `{SKILL_ROOT}`, `Claude Code` → `the agent runtime`, `WebFetch` → `web-fetch`, `.claude/` → `.agents/`, etc.
-- Rebuilds every frontmatter with `name`, `description`, `license`, `upstream_repo`, `upstream_path`, `upstream_commit`, and the full `model_compatibility` list (13 models).
-- Records provenance in `upstream/MANIFEST.json`; originals remain MIT-licensed and every upstream `LICENSE` is kept.
+- Downloads each repo's default-branch tarball and keeps the useful content (`.md`, `.json`, `.yml`, `.yaml`, `.txt`, `.csv`, `.py`, `.sh`, `.ps1`, `.js`, `.cjs`, `.mjs`, `.html`) within the configured directories, plus `LICENSE`, `README.md` and `requirements.txt`.
+- Rewrites runtime-specific references in Markdown to be model-agnostic: `${CLAUDE_PLUGIN_ROOT}` → `{SKILL_ROOT}`, `Claude Code` → `the agent runtime`, `WebFetch` → `web-fetch`, `WebSearch` → `web-search`, `CLAUDE_DIR` → `AGENT_DIR`, `.claude/` → `.agents/`, etc.
+- Rebuilds every Markdown frontmatter with `name`, `description`, `license`, `upstream_repo`, `upstream_path`, `upstream_commit`, and the full `model_compatibility` list (13 models).
+- Vendors the upstream helper scripts too (e.g. `claude-seo/scripts/claude-seo`, `geo-seo-claude/scripts/citability_scorer.py`) so skill instructions that call them resolve locally; no code is modified, and each upstream `LICENSE` is preserved.
+- Records provenance in `upstream/MANIFEST.json`.
+
+> **Runtime note:** the bundled upstream Python/shell scripts are plain Python 3/Node utilities and run from any shell; their own internal env-var defaults (for example `CLAUDE_SEO_*`) and the optional `hooks/` are upstream conventions — hooks are only loaded by runtimes that support that hook format, and nothing in the fused catalog requires Claude Code. One upstream doc (`geo-report-pdf`) references a `generate_pdf_report.py` that the upstream repo itself does not ship; it is listed as a gap, not hidden.
 
 ---
 

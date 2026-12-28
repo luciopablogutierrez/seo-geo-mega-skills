@@ -101,8 +101,8 @@ required, suggest `/seo setup` and do not improvise a `pip install`.
 When the user invokes `/seo audit`, run Stage 0 fetch-once corpus sharing (`{domain}-audit/raw/`) and delegate to subagents in parallel:
 1. Capture shared raw corpus under `{domain}-audit/raw/` (homepage render + HTML, `robots.txt`, sitemap discovery, `crawl-summary.json` via `crawl_site.py`, and `keyword-discovery.json` via `keyword_discover.py`) and detect business type (SaaS, local, ecommerce, publisher, agency, other)
 2. Spawn core subagents in parallel (passing `output_dir={domain}-audit` so each reuses `raw/` and writes `findings/<name>.md` + `findings/<name>.json`): `seo-technical`, `seo-content`, `seo-schema`, `seo-sitemap`, `seo-performance`, `seo-visual`, `seo-geo`, `seo-agentic`, `seo-sxo`, `seo-cluster`
-   - `seo-cluster` always runs in Audit Mode (15-25 row Keyword Opportunity Table with zero-paid-tool WebSearch fallback, PAA/Questions, 2-3 Competitor Snapshot, Content Gap Matrix) on every site, adding hub-and-spoke clustering when blog/pillar signals exist
-   - `seo-geo` includes the 5-6 query Search & Entity Grounding Check (WebSearch Proxy) (or Live Assistant Visibility Snapshot when paid scraper data is available), 30-day recheck, and Off-Site Entity Consistency Matrix
+   - `seo-cluster` always runs in Audit Mode (15-25 row Keyword Opportunity Table with zero-paid-tool web-search fallback, PAA/Questions, 2-3 Competitor Snapshot, Content Gap Matrix) on every site, adding hub-and-spoke clustering when blog/pillar signals exist
+   - `seo-geo` includes the 5-6 query Search & Entity Grounding Check (web-search Proxy) (or Live Assistant Visibility Snapshot when paid scraper data is available), 30-day recheck, and Off-Site Entity Consistency Matrix
 3. Spawn `seo-backlinks` for Common Crawl domain-level metrics, adding Bing data when credentials are detected (`"{SKILL_ROOT}/scripts/claude-seo" run backlinks_auth.py --check`)
 4. Spawn conditional subagents when applicable:
    - `seo-google` when Google API credentials detected (`"{SKILL_ROOT}/scripts/claude-seo" run google_auth.py --check`)

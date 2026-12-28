@@ -34,7 +34,7 @@ Read `references/google-ai-optimization-guide.md` for the full synthesis,
 myth-busting list (`llms.txt`, chunking, AI-rephrasing, mention-farming,
 all rejected by Google as ineffective), and the Who/How/Why test for
 content quality. Read `references/live-visibility-and-entity.md` for honest
-GEO positioning, the 5-6 query Search & Entity Grounding Check (WebSearch Proxy) / Live Assistant Visibility Snapshot protocol,
+GEO positioning, the 5-6 query Search & Entity Grounding Check (web-search Proxy) / Live Assistant Visibility Snapshot protocol,
 30-day recheck schedule, and Off-Site Entity Consistency checklist.
 
 Audits should frame GEO findings as **SEO fundamentals applied to AI-search
@@ -354,7 +354,7 @@ Generate `GEO-ANALYSIS.md` with:
 
 1. **GEO Readiness Score: XX/100** (a heuristic checklist score; see the note under GEO Analysis Criteria)
 2. **Platform breakdown** (Google AIO, ChatGPT, Perplexity): give a score only for platforms measured with a tool (for example DataForSEO AI Optimization); otherwise report qualitative readiness and say it was not measured
-3. **Search & Entity Grounding Check (WebSearch Proxy) / Live Assistant Visibility Snapshot** (per `references/live-visibility-and-entity.md`): 5-6 real queries (1-2 brand, 2 category/commercial, 2 use-case) logging Appeared?, Domain Cited?, Sources Cited, and Factual Errors verbatim, with a point-in-time disclaimer and a **30-day recheck date** (label WebSearch-only checks as Search & Entity Grounding Check (WebSearch Proxy); reserve Live Assistant Visibility Snapshot for live/paid assistant scrapers)
+3. **Search & Entity Grounding Check (web-search Proxy) / Live Assistant Visibility Snapshot** (per `references/live-visibility-and-entity.md`): 5-6 real queries (1-2 brand, 2 category/commercial, 2 use-case) logging Appeared?, Domain Cited?, Sources Cited, and Factual Errors verbatim, with a point-in-time disclaimer and a **30-day recheck date** (label web-search-only checks as Search & Entity Grounding Check (web-search Proxy); reserve Live Assistant Visibility Snapshot for live/paid assistant scrapers)
 4. **AI Crawler Access Status** -- report each crawler separately with the
    capability it governs. Training access (`GPTBot`, `Google-Extended`, `CCBot`,
    `ClaudeBot`, `Applebot-Extended`) and search citability (`OAI-SearchBot`,

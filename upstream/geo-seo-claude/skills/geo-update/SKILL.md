@@ -71,40 +71,40 @@ Before copying files, generate a diff summary so the user knows what will change
 Copy files from the cloned repo over the installed locations:
 
 ```bash
-CLAUDE_DIR="${HOME}/.claude"
+AGENT_DIR="${HOME}/.agents"
 SOURCE_DIR="$TEMP_DIR/repo"
 
 # Main skill
-cp -r "$SOURCE_DIR/geo/"* "$CLAUDE_DIR/skills/geo/"
+cp -r "$SOURCE_DIR/geo/"* "$AGENT_DIR/skills/geo/"
 
 # Sub-skills
 for skill_dir in "$SOURCE_DIR/skills"/*/; do
     skill_name=$(basename "$skill_dir")
-    mkdir -p "$CLAUDE_DIR/skills/${skill_name}"
-    cp -r "$skill_dir"* "$CLAUDE_DIR/skills/${skill_name}/"
+    mkdir -p "$AGENT_DIR/skills/${skill_name}"
+    cp -r "$skill_dir"* "$AGENT_DIR/skills/${skill_name}/"
 done
 
 # Agents
 for agent_file in "$SOURCE_DIR/agents/"*.md; do
-    cp "$agent_file" "$CLAUDE_DIR/agents/"
+    cp "$agent_file" "$AGENT_DIR/agents/"
 done
 
 # Scripts
 if [ -d "$SOURCE_DIR/scripts" ]; then
-    cp -r "$SOURCE_DIR/scripts/"* "$CLAUDE_DIR/skills/geo/scripts/"
-    chmod +x "$CLAUDE_DIR/skills/geo/scripts/"*.py 2>/dev/null || true
+    cp -r "$SOURCE_DIR/scripts/"* "$AGENT_DIR/skills/geo/scripts/"
+    chmod +x "$AGENT_DIR/skills/geo/scripts/"*.py 2>/dev/null || true
 fi
 
 # Schema templates
 if [ -d "$SOURCE_DIR/schema" ]; then
-    cp -r "$SOURCE_DIR/schema/"* "$CLAUDE_DIR/skills/geo/schema/"
+    cp -r "$SOURCE_DIR/schema/"* "$AGENT_DIR/skills/geo/schema/"
 fi
 
 # Hooks
 if [ -d "$SOURCE_DIR/hooks" ] && [ "$(ls -A "$SOURCE_DIR/hooks" 2>/dev/null)" ]; then
-    mkdir -p "$CLAUDE_DIR/skills/geo/hooks"
-    cp -r "$SOURCE_DIR/hooks/"* "$CLAUDE_DIR/skills/geo/hooks/"
-    chmod +x "$CLAUDE_DIR/skills/geo/hooks/"* 2>/dev/null || true
+    mkdir -p "$AGENT_DIR/skills/geo/hooks"
+    cp -r "$SOURCE_DIR/hooks/"* "$AGENT_DIR/skills/geo/hooks/"
+    chmod +x "$AGENT_DIR/skills/geo/hooks/"* 2>/dev/null || true
 fi
 ```
 

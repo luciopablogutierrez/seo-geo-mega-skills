@@ -279,7 +279,7 @@ when the plugin root contains spaces. Manual installers (`install.sh`,
 and rewrite that canonical token to the absolute path in every Markdown file
 they install, because a manual install has no plugin root.
 
-Plugin environments live under persistent `CLAUDE_PLUGIN_DATA`. Manual installs
+Plugin environments live under persistent `SKILL_DATA`. Manual installs
 keep the compatible `~/.agents/skills/seo/.venv` location. A state marker records
 the runtime schema, requirements SHA-256, Python major and minor version, public
 plugin version, and browser state. Requirements, runtime-schema, or Python ABI
@@ -391,5 +391,5 @@ extensions/
 3. Own `uninstall.sh` (and `uninstall.ps1` where present) that reverses installation
 4. Installs the sub-skill mirror to the plugin's skill directory
 5. Installs the sub-agent mirror to the plugin's agent directory (extensions that ship one; lighter extensions are skill-only)
-6. MCP extensions merge their server entry into `~/.claude.json` non-destructively (PostHog uses `mcp add`); API-key extensions write only their `env` keys or their own config file
+6. MCP extensions merge their server entry into `~/.agents.json` non-destructively (PostHog uses `mcp add`); API-key extensions write only their `env` keys or their own config file
 7. MCP server versions are pinned (`@<version>`) for supply-chain stability

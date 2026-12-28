@@ -1,25 +1,3 @@
----
-name: prompts
-license: MIT
-metadata:
-  upstream_repo: "AgriciDaniel/claude-seo"
-  upstream_path: "skills/seo-flow/references/prompts/README.md"
-  upstream_commit: "63e1a5905c709e2149f0143d6c29b67892baa140"
-  model_compatibility:
-    - gpt-4o
-    - claude-3-5-sonnet
-    - grok-2
-    - gemini-1.5-pro
-    - mixtral-8x22b
-    - qwen3
-    - deepseek-v3
-    - deepseek-v4.1-flash
-    - doubao-1.5-pro
-    - glm-5
-    - llama3.1-70b
-    - nemotron
-    - command-r-plus
----
 <!--
 FLOW Framework — Operational Prompt Library
 © Daniel Agrici | License: CC BY 4.0
