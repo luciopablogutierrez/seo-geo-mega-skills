@@ -9,6 +9,7 @@ on:
 permissions:
   contents: write
   issues: write
+  pull-requests: write
 
 concurrency:
   group: watch-upstreams
@@ -17,6 +18,9 @@ concurrency:
 jobs:
   watch:
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+      issue_number: ${{ steps.create_issue.outputs.number }}
     steps:
       - uses: actions/checkout@v4
 
@@ -42,6 +46,7 @@ jobs:
             --github-output "$GITHUB_OUTPUT"
 
       - name: Open issue with upstream changes
+        id: create_issue
         if: steps.check.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -49,10 +54,12 @@ jobs:
           gh label create upstream-update \
             --color "6f42c1" \
             --description "Changes detected in watched upstream repositories" 2>/dev/null || true
-          gh issue create \
+          issue_url=$(gh issue create \
             --title "${{ steps.check.outputs.title }}" \
             --body-file /tmp/upstream-issue.md \
-            --label upstream-update
+            --label upstream-update)
+          echo "url=$issue_url" >> "$GITHUB_OUTPUT"
+          echo "number=${issue_url##*/}" >> "$GITHUB_OUTPUT"
 
       - name: Persist watcher state
         if: steps.check.outputs.state_changed == 'true'
@@ -62,3 +69,113 @@ jobs:
           git add .github/upstream-state.json
           git commit -m "chore: update upstream watcher state [skip ci]"
           git push
+
+  resolve:
+    needs: watch
+    if: needs.watch.outputs.changed == 'true' && needs.watch.outputs.issue_number != ''
+    runs-on: ubuntu-latest
+    concurrency:
+      group: resolve-upstream-issue-${{ needs.watch.outputs.issue_number }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sync upstream repositories
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PYTHONPATH: ${{ github.workspace }}
+        run: python3 scripts/sync_upstreams.py --token "$GITHUB_TOKEN"
+
+      - name: Detect upstream content changes
+        id: changes
+        run: |
+          if [ -n "$(git status --porcelain upstream)" ]; then
+            echo "has=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Close issue when upstream content did not change
+        if: steps.changes.outputs.has == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ needs.watch.outputs.issue_number }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --body "🤖 Automatic sync ran: the upstream commits did not change any vendored content under \`upstream/\`. Closing this issue automatically."
+          gh issue close "$ISSUE_NUMBER" --reason completed
+
+      - name: Install test dependencies
+        if: steps.changes.outputs.has == 'true'
+        run: python -m pip install --upgrade pip pytest
+
+      - name: Run tests
+        id: tests
+        if: steps.changes.outputs.has == 'true'
+        continue-on-error: true
+        run: python -m pytest -q
+
+      - name: Comment when tests fail
+        if: steps.changes.outputs.has == 'true' && steps.tests.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ needs.watch.outputs.issue_number }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --body "⚠️ Automatic sync detected vendored changes, but the test suite failed. No Draft PR was created; review the failed run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          exit 1
+
+      - name: Create Draft PR linked to the issue
+        id: pr
+        if: steps.changes.outputs.has == 'true' && steps.tests.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ needs.watch.outputs.issue_number }}
+        run: |
+          branch="upstream-sync/issue-${ISSUE_NUMBER}"
+          existing=$(gh pr list --head "$branch" --state open --json url --jq '.[0].url // empty')
+          if [ -n "$existing" ]; then
+            echo "url=$existing" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add upstream
+          git commit -m "chore(upstream): auto-sync fused skills (issue #${ISSUE_NUMBER})"
+          git push --force origin "$branch"
+          {
+            echo "Automated sync of the vendored upstream content for #${ISSUE_NUMBER}."
+            echo
+            echo "This Draft PR only updates \`upstream/\`. Tests passed before creating it."
+            echo "Merging stays manual: review the diff and merge to close the issue."
+            echo
+            echo "Closes #${ISSUE_NUMBER}"
+            echo
+            echo '```'
+            git show --stat --oneline HEAD
+            echo '```'
+          } > /tmp/pr-body.md
+          gh label create upstream-sync --color "0e8a16" --description "Automated upstream sync Draft PR" 2>/dev/null || true
+          pr_url=$(gh pr create \
+            --draft \
+            --base main \
+            --head "$branch" \
+            --title "Upstream sync: resolve #${ISSUE_NUMBER}" \
+            --body-file /tmp/pr-body.md \
+            --label upstream-sync)
+          echo "url=$pr_url" >> "$GITHUB_OUTPUT"
+
+      - name: Link Draft PR on the issue
+        if: steps.changes.outputs.has == 'true' && steps.tests.outcome == 'success' && steps.pr.outputs.url != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ needs.watch.outputs.issue_number }}
+          PR_URL: ${{ steps.pr.outputs.url }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --body "🤖 Automatic sync prepared a Draft PR: ${PR_URL}. It will close this issue automatically when merged."

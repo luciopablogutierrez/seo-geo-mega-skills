@@ -123,7 +123,7 @@ def build_issue_body(
         f"Repositories changed: **{len(changes)}**",
         "",
         "This issue was opened automatically by the upstream watcher workflow.",
-        "Review the changes below and decide whether to adopt, adapt or discard them. Nothing is merged automatically.",
+        "An automated job will try to sync the vendored content, run the test suite and open a Draft PR linked to this issue (or close it automatically when no vendored content changed). Merging is always manual.",
         "",
     ]
     for change in changes:

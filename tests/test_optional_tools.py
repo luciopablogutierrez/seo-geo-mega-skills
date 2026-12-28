@@ -38,6 +38,34 @@ def test_generate_pdf_report_script_accepts_minimal_geo_json(tmp_path):
     assert (tmp_path / "report.pdf").read_bytes().startswith(b"%PDF-1.4")
 
 
+def test_watch_workflow_auto_resolves_upstream_issue():
+    text = (ROOT / ".github" / "workflows" / "watch-upstreams.yml").read_text(encoding="utf-8")
+    assert "pull-requests: write" in text
+    assert "resolve:" in text
+    assert "needs.watch.outputs.issue_number" in text
+    assert "scripts/sync_upstreams.py" in text
+    assert "python -m pytest -q" in text
+    assert "gh issue close" in text
+    assert "Closes #${ISSUE_NUMBER}" in text
+    assert "--draft" in text
+    # Human review remains mandatory: the workflow must never merge the PR itself.
+    assert "gh pr merge" not in text
+    assert "--auto" not in text
+
+
+def test_workflows_are_valid_yaml():
+    yaml = __import__("pytest").importorskip("yaml")
+    for path in [
+        ROOT / ".github" / "workflows" / "watch-upstreams.yml",
+        ROOT / ".github" / "workflows" / "ci.yml",
+        ROOT / ".github" / "workflows" / "sync-upstreams.yml",
+        ROOT / "templates" / "github-actions" / "satellite-hub.yml",
+    ]:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        assert isinstance(data, dict)
+        assert "jobs" in data
+
+
 def test_satellite_hub_workflow_template_is_safe():
     text = (ROOT / "templates" / "github-actions" / "satellite-hub.yml").read_text(encoding="utf-8")
     assert "seo-geo-audit analyze-conflict" in text

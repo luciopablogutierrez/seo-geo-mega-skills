@@ -2,7 +2,7 @@
 name: seo-geo-audit
 description: "Auditoría SEO + GEO model-agnostic en vivo con puntuación, veredicto por tier, reportes Markdown/JSON/PDF con gráficos y enriquecimiento opcional con GSC/GA4."
 metadata:
-  version: 4.1.0
+  version: 4.2.0
   author: "Cuádruple-Fecta SEO Collective"
   model-compatibility:
     - gpt-4o

@@ -5,10 +5,10 @@
 
   **Real fusion of 4 upstream SEO/GEO skill repositories — model-agnostic, in one CLI + skill catalog.**
 
-  [![Version](https://img.shields.io/badge/version-4.1.0-6366f1?style=flat-square)](VERSIONS.md)
+  [![Version](https://img.shields.io/badge/version-4.2.0-6366f1?style=flat-square)](VERSIONS.md)
   [![Python](https://img.shields.io/badge/python-3.10%2B-22d3ee?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
   [![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](LICENSE)
-  [![Tests](https://img.shields.io/badge/tests-53%20passed-22c55e?style=flat-square)](#tests)
+  [![Tests](https://img.shields.io/badge/tests-55%20passed-22c55e?style=flat-square)](#tests)
   [![Fused skills](https://img.shields.io/badge/fused%20skills-106%20%C2%B7%204%20repos-6366f1?style=flat-square)](upstream/CATALOG.md)
   [![Models](https://img.shields.io/badge/LLM%20models-13%20%C2%B7%205%20tiers-c084fc?style=flat-square)](#supported-models)
   [![Model agnostic](https://img.shields.io/badge/LLM-agnostic-f59e0b?style=flat-square)](#supported-models)
@@ -312,7 +312,7 @@ seo-geo-mega-skills/
 ├── scripts/watch_upstreams.py # upstream watcher (4 source repos)
 ├── scripts/generate_pdf_report.py  # standalone PDF export (fills upstream gap)
 ├── assets/                    # logo SVG/PNG
-├── tests/                     # pytest suite (53 tests)
+├── tests/                     # pytest suite (55 tests)
 ├── reports/                   # local audit output (git-ignored)
 ├── pyproject.toml
 ├── VERSIONS.md
@@ -349,6 +349,11 @@ What "fused" means concretely (done by `scripts/sync_upstreams.py`):
 ## 👀 Watching and syncing upstream projects
 
 - **`watch-upstreams.yml`** (every 12 h + on demand) checks the four source repositories. When a new commit is detected it opens an **issue labeled `upstream-update`** with the SHA diff, changed files, overlap with this hub, and a suggested `adopt` / `adapt` / `discard` verdict. Baselines live in `.github/upstream-state.json`.
+  - **Automatic resolution:** a `resolve` job then runs in the same workflow (so it is not blocked by `GITHUB_TOKEN` event suppression). It re-syncs `upstream/`, runs the tests and:
+    - **no vendored content changed** → comments and closes the issue automatically (`completed`);
+    - **tests fail** → comments with the failed run link and leaves the issue open;
+    - **tests pass** → pushes branch `upstream-sync/issue-<N>`, opens a **Draft PR** whose body contains `Closes #<N>`, and comments the PR link on the issue. Merging stays manual; the issue closes automatically when the PR is merged.
+  - Auto-resolution is idempotent (skips if an open Draft PR already exists for that branch) and never auto-merges.
 - **`sync-upstreams.yml`** (weekly + on demand) runs `scripts/sync_upstreams.py`, runs the tests, and if `upstream/` changed it opens a **Draft PR** with the refreshed/synced fusion. **Merging is never automatic.**
 
 Run locally:
@@ -396,10 +401,10 @@ Use the fused geo-citability skill from upstream/geo-seo-claude to improve my pa
 
 ```bash
 python3 -m pytest -q
-# 53 passed
+# 55 passed
 ```
 
-Current coverage: model tiers and aliases, verdict thresholds, CJK detection and counting, conflict scoring, adapters for 7 families (including `<thinking>` blocks, Markdown fences, and heuristic fallback), HTML/JSON-LD/robots/sitemap parsing, upstream tarball sync/normalization, catalog generation, RS256 service-account JWT signing and GSC/GA4 API mapping with mocked transport, PDF validity and Unicode handling, standalone PDF script, and satellite workflow safety checks.
+Current coverage: model tiers and aliases, verdict thresholds, CJK detection and counting, conflict scoring, adapters for 7 families (including `<thinking>` blocks, Markdown fences, and heuristic fallback), HTML/JSON-LD/robots/sitemap parsing, upstream tarball sync/normalization, catalog generation, RS256 service-account JWT signing and GSC/GA4 API mapping with mocked transport, PDF validity and Unicode handling, standalone PDF script, workflow YAML validity, and safety checks for the satellite and upstream auto-resolution workflows.
 
 ---
 
@@ -411,6 +416,7 @@ Current coverage: model tiers and aliases, verdict thresholds, CJK detection and
 - [x] CLI + agent skill
 - [x] GitHub Actions CI (pytest on Python 3.10–3.13)
 - [x] Upstream watcher: opens an issue when any of the 4 source repos changes (every 12 h)
+- [x] Safe auto-resolution of `upstream-update` issues: sync + tests + linked Draft PR, or automatic close when no vendored content changed
 - [x] Real upstream fusion: 106 skills vendored/adapted from 4 MIT repos with attribution
 - [x] Weekly sync workflow that opens a Draft PR when upstream content changes
 - [x] Optional Google Search Console / GA4 integration
