@@ -268,7 +268,7 @@ def main(argv: list[str] | None = None) -> int:
     changes, baselines, snapshots, errors = check_upstreams(upstreams, state, token, hub_files, args.model)
 
     new_state = merge_state(state, snapshots)
-    state_changed = new_state != state
+    state_changed = new_state.get("repos", {}) != state.get("repos", {})
     if state_changed and not args.dry_run:
         state_path.parent.mkdir(parents=True, exist_ok=True)
         state_path.write_text(json.dumps(new_state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
