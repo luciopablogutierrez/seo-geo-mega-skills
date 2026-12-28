@@ -30,6 +30,7 @@
 - [Output and scoring](#-output-and-scoring)
 - [Architecture](#-architecture)
 - [Fused skill catalog](#-fused-skill-catalog)
+- [Watching and syncing upstream projects](#-watching-and-syncing-upstream-projects)
 - [Satellite → hub workflow](#-satellite--hub-workflow)
 - [Agent integration](#-agent-integration)
 - [Tests](#-tests)
