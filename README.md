@@ -3,12 +3,13 @@
 
   # seo-geo-mega-skills
 
-  **100% model-agnostic SEO + GEO auditing in a single CLI and agent skill.**
+  **Real fusion of 4 upstream SEO/GEO skill repositories — model-agnostic, in one CLI + skill catalog.**
 
-  [![Version](https://img.shields.io/badge/version-3.1.0-6366f1?style=flat-square)](VERSIONS.md)
+  [![Version](https://img.shields.io/badge/version-4.0.0-6366f1?style=flat-square)](VERSIONS.md)
   [![Python](https://img.shields.io/badge/python-3.10%2B-22d3ee?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
   [![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](LICENSE)
-  [![Tests](https://img.shields.io/badge/tests-36%20passed-22c55e?style=flat-square)](#tests)
+  [![Tests](https://img.shields.io/badge/tests-39%20passed-22c55e?style=flat-square)](#tests)
+  [![Fused skills](https://img.shields.io/badge/fused%20skills-106%20%C2%B7%204%20repos-6366f1?style=flat-square)](upstream/CATALOG.md)
   [![Models](https://img.shields.io/badge/LLM%20models-13%20%C2%B7%205%20tiers-c084fc?style=flat-square)](#supported-models)
   [![Model agnostic](https://img.shields.io/badge/LLM-agnostic-f59e0b?style=flat-square)](#supported-models)
 
@@ -28,12 +29,13 @@
 - [What it audits](#-what-it-audits)
 - [Output and scoring](#-output-and-scoring)
 - [Architecture](#-architecture)
+- [Fused skill catalog](#-fused-skill-catalog)
 - [Satellite → hub workflow](#-satellite--hub-workflow)
 - [Agent integration](#-agent-integration)
 - [Tests](#-tests)
 - [Roadmap](#-roadmap)
 - [Contributing](#-contributing)
-- [Inspired by](#-inspired-by)
+- [Fusion sources](#-fusion-sources)
 - [License](#-license)
 
 ---
@@ -46,7 +48,8 @@
 2. **A model-agnostic decision layer** (`decision.py`) that classifies each LLM into a *tier*, applies tier-specific thresholds, and emits an `adopt` / `adapt` / `discard` verdict.
 3. **Per-family model adapters** (`adapters/`) that normalize noisy LLM responses (`<thinking>` blocks, Markdown fences, role prefixes, JSON embedded in prose).
 4. **A cross-repo conflict analyzer** (`conflict.py`) with CJK character detection for the *satellite → hub* workflow.
-5. **An agent skill** (`skills/seo-audit/SKILL.md`) in standard `SKILL.md` format, reusable by any agent that reads skills.
+5. **A real fused skill catalog:** **106 skills** vendored and adapted from 4 MIT-licensed upstream repositories under `upstream/` (30 from `claude-seo`, 53 from `marketingskills`, 8 from `open-seo-mcp-claude-skills`, 15 from `geo-seo-claude`). Every adapted file carries its source repo, path, commit, license, and model-compatibility metadata in frontmatter.
+6. **An engine skill** (`skills/seo-geo-audit/SKILL.md`) in standard `SKILL.md` format, reusable by any agent that reads skills.
 
 ---
 
@@ -59,6 +62,7 @@
 | GEO / AI search | Separate module or missing | **Integrated in the same report** |
 | CJK detection | ❌ | **✅ in conflict analysis** |
 | Tier-based decisions | ❌ | **✅ differentiated thresholds** |
+| Fused skill catalog | ❌ | **106 skills from 4 upstream repos, adapted & attributed** |
 | Reports | One format | **Markdown + JSON** |
 | Runtime | Heavy dependencies | **Python stdlib, zero dependencies** |
 | License | Mixed | **MIT** |
@@ -134,6 +138,14 @@ seo-geo-audit analyze-conflict \
   --sat-sha abc1234 \
   --model deepseek-v4.1-flash \
   --output conflict.json
+
+# 5) Browse the 106 fused skills from the 4 upstream repositories
+seo-geo-audit list-skills
+seo-geo-audit list-skills --source geo-seo-claude
+seo-geo-audit list-skills --search llms
+
+# 6) Re-sync and adapt upstream content (provenance -> upstream/MANIFEST.json)
+python3 scripts/sync_upstreams.py
 ```
 
 Sample `audit` output:
@@ -164,6 +176,10 @@ Sample `audit` output:
 ### `seo-geo-audit list-models [--model <name>]`
 
 Lists the 13 models grouped by tier with their decision thresholds, or inspects a single model.
+
+### `seo-geo-audit list-skills [--source <repo>] [--search <text>] [--json]`
+
+Lists the fused skills catalog (106 skills from the 4 upstream repositories) read from `upstream/MANIFEST.json`, optionally filtered by source folder or text.
 
 ### `seo-geo-audit verdict --score <0-100> --model <name>`
 
@@ -224,6 +240,10 @@ flowchart LR
     CLI --> CONFLICT["conflict.py\nOverlap + CJK"]
     CLI --> DECISION["decision.py\nTiers and thresholds"]
     CLI --> ADAPTERS["adapters/\n7 LLM normalizers"]
+    CLI --> CATALOG["catalog.py\n106 fused skills"]
+    CATALOG --> UPSTREAM["upstream/\n4 MIT repositories"]
+    SYNC["scripts/sync_upstreams.py"] --> UPSTREAM
+    SYNC --> CATALOG
     AUDIT --> MD["report.md"]
     AUDIT --> JSON["report.json"]
     CONFLICT --> DECISION
@@ -246,12 +266,22 @@ seo-geo-mega-skills/
 │   ├── decision.py            # tiers, aliases, thresholds, verdicts
 │   ├── conflict.py            # hub/satellite overlap + CJK detection
 │   ├── audit.py               # live SEO + GEO engine
+│   ├── catalog.py             # fused skills catalog reader
 │   └── cli.py                 # `seo-geo-audit` entry point
-├── skills/seo-audit/SKILL.md  # agent skill (standard format)
-├── .github/workflows/         # ci.yml (pytest) + watch-upstreams.yml
+├── upstream/                  # fused content (106 skills, 4 MIT repos)
+│   ├── MANIFEST.json          # repo + commit SHA + license per source
+│   ├── ATTRIBUTION.md         # licenses and modifications notice
+│   ├── CATALOG.md             # generated catalog of all skills
+│   ├── claude-seo/            # 30 skills + 20 agents
+│   ├── marketingskills/       # 53 skills
+│   ├── open-seo-mcp-claude-skills/  # 8 skills
+│   └── geo-seo-claude/        # 15 GEO skills + 5 agents
+├── skills/seo-geo-audit/SKILL.md    # engine skill (standard format)
+├── .github/workflows/         # ci.yml + watch-upstreams.yml + sync-upstreams.yml
+├── scripts/sync_upstreams.py  # downloads + adapts upstream repos
 ├── scripts/watch_upstreams.py # upstream watcher (4 source repos)
 ├── assets/                    # logo SVG/PNG
-├── tests/                     # pytest suite (36 tests)
+├── tests/                     # pytest suite (39 tests)
 ├── reports/                   # local audit output (git-ignored)
 ├── pyproject.toml
 ├── VERSIONS.md
@@ -260,20 +290,42 @@ seo-geo-mega-skills/
 
 ---
 
-## 👀 Watching upstream projects
+## 🧬 Fused skill catalog
 
-`.github/workflows/watch-upstreams.yml` runs every 12 hours (and on demand) and checks the default branch of the four source repositories:
+This repository **actually vendors and fuses** the content of four MIT-licensed projects under `upstream/`:
 
-- `AgriciDaniel/claude-seo`
-- `coreyhaines31/marketingskills`
-- `Ryze-AI-Adgent/open-seo-mcp-claude-skills`
-- `zubair-trabzada/geo-seo-claude`
+| Source folder | Upstream repo | Skills | What it contributes |
+|---|---|---:|---|
+| `claude-seo/` | [AgriciDaniel/claude-seo](https://github.com/AgriciDaniel/claude-seo) | 30 | Deep SEO checks, 20 specialist agents, schema, technical, local, e-commerce, sitemaps, E-E-A-T |
+| `marketingskills/` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | 53 | Marketing skill catalog: content, CRO, pricing, ads, analytics, copywriting, SEO, social… |
+| `open-seo-mcp-claude-skills/` | [Ryze-AI-Adgent/open-seo-mcp-claude-skills](https://github.com/Ryze-AI-Adgent/open-seo-mcp-claude-skills) | 8 | Search Console / GA4 workflows: keyword research, rank tracking, backlinks, AI visibility |
+| `geo-seo-claude/` | [zubair-trabzada/geo-seo-claude](https://github.com/zubair-trabzada/geo-seo-claude) | 15 | GEO / AI-search: citability, crawlers, llms.txt, platform optimizer, scoring methodology |
 
-When a new commit is detected it opens an **issue labeled `upstream-update`** with the SHA diff, changed files, overlap with this hub and a suggested `adopt` / `adapt` / `discard` verdict. The baseline SHAs live in `.github/upstream-state.json`; nothing is merged automatically. Run locally with:
+**Total: 106 skills** plus agents, docs, schemas and templates. See [`upstream/CATALOG.md`](upstream/CATALOG.md) for the full list and [`upstream/ATTRIBUTION.md`](upstream/ATTRIBUTION.md) for licenses.
+
+What "fused" means concretely (done by `scripts/sync_upstreams.py`):
+
+- Downloads each repo's default-branch tarball and keeps only useful text/JSON content (`.md`, `.json`, `.yml`, `.yaml`, `.txt`, `.csv`).
+- Rewrites runtime-specific references to be model-agnostic: `${CLAUDE_PLUGIN_ROOT}` → `{SKILL_ROOT}`, `Claude Code` → `the agent runtime`, `WebFetch` → `web-fetch`, `.claude/` → `.agents/`, etc.
+- Rebuilds every frontmatter with `name`, `description`, `license`, `upstream_repo`, `upstream_path`, `upstream_commit`, and the full `model_compatibility` list (13 models).
+- Records provenance in `upstream/MANIFEST.json`; originals remain MIT-licensed and every upstream `LICENSE` is kept.
+
+---
+
+## 👀 Watching and syncing upstream projects
+
+- **`watch-upstreams.yml`** (every 12 h + on demand) checks the four source repositories. When a new commit is detected it opens an **issue labeled `upstream-update`** with the SHA diff, changed files, overlap with this hub, and a suggested `adopt` / `adapt` / `discard` verdict. Baselines live in `.github/upstream-state.json`.
+- **`sync-upstreams.yml`** (weekly + on demand) runs `scripts/sync_upstreams.py`, runs the tests, and if `upstream/` changed it opens a **Draft PR** with the refreshed/synced fusion. **Merging is never automatic.**
+
+Run locally:
 
 ```bash
+# Watch only (dry run)
 python3 scripts/watch_upstreams.py --state-file .github/upstream-state.json \
   --hub-files <(git ls-files) --dry-run
+
+# Re-sync + adapt + rebuild catalog
+python3 scripts/sync_upstreams.py
 ```
 
 ---
@@ -291,13 +343,15 @@ Designed to let a hub repository receive contributions from multiple satellites 
 
 ## 🧩 Agent integration
 
-The skill lives in `skills/seo-audit/SKILL.md` with declarative metadata: compatible models, data sources, GEO features, token limits, and integrations (`autoplan`, `careful`, `freeze`, `unfreeze`, `plan-eng-review`, `plan-ceo-review`, `gstack-ship`).
+The engine skill lives in `skills/seo-geo-audit/SKILL.md` with declarative metadata: compatible models, data sources, GEO features, token limits, and integrations (`autoplan`, `careful`, `freeze`, `unfreeze`, `plan-eng-review`, `plan-ceo-review`, `gstack-ship`). The 106 fused skills live under `upstream/<repo>/skills/` and can be pointed to by any agent that reads `SKILL.md` files.
 
-Typical agent prompt:
+Typical agent prompts:
 
 ```text
-Use the seo-audit skill to audit https://example.com with the deepseek-v4.1-flash model
+Use the seo-geo-audit skill to audit https://example.com with the deepseek-v4.1-flash model
 and save the report to reports/example/.
+
+Use the fused geo-citability skill from upstream/geo-seo-claude to improve my page.
 ```
 
 ---
@@ -306,10 +360,10 @@ and save the report to reports/example/.
 
 ```bash
 python3 -m pytest -q
-# 36 passed
+# 39 passed
 ```
 
-Current coverage: model tiers and aliases, verdict thresholds, CJK detection and counting, conflict scoring, adapters for 7 families (including `<thinking>` blocks, Markdown fences, and heuristic fallback), and HTML/JSON-LD/robots/sitemap parsing.
+Current coverage: model tiers and aliases, verdict thresholds, CJK detection and counting, conflict scoring, adapters for 7 families (including `<thinking>` blocks, Markdown fences, and heuristic fallback), HTML/JSON-LD/robots/sitemap parsing, upstream tarball sync/normalization, and catalog generation.
 
 ---
 
@@ -321,6 +375,8 @@ Current coverage: model tiers and aliases, verdict thresholds, CJK detection and
 - [x] CLI + agent skill
 - [x] GitHub Actions CI (pytest on Python 3.10–3.13)
 - [x] Upstream watcher: opens an issue when any of the 4 source repos changes (every 12 h)
+- [x] Real upstream fusion: 106 skills vendored/adapted from 4 MIT repos with attribution
+- [x] Weekly sync workflow that opens a Draft PR when upstream content changes
 - [ ] Optional Google Search Console / GA4 integration
 - [ ] PDF export with charts
 - [ ] Ready-to-use GitHub Actions workflow for the satellite → hub flow
@@ -328,7 +384,7 @@ Current coverage: model tiers and aliases, verdict thresholds, CJK detection and
 
 ---
 
-## 🤝 Contributing
+## 🤝 Contributing (and licensing note)
 
 1. Open an issue describing the check, model, or improvement.
 2. Create a branch and add tests for your change.
@@ -339,9 +395,9 @@ To add a model: add it to `seo_geo_mega_skills/decision.py` (`MODELS` + aliases 
 
 ---
 
-## 🙏 Inspired by
+## 🙏 Fusion sources
 
-This project draws ideas and approaches from:
+This project vendors and adapts MIT-licensed content from:
 
 - [AgriciDaniel/claude-seo](https://github.com/AgriciDaniel/claude-seo) — SEO checks framework and reports.
 - [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) — `SKILL.md` format and skill catalog.

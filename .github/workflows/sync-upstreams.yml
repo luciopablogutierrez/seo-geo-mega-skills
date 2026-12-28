@@ -1,0 +1,70 @@
+name: Sync upstream fusion
+
+on:
+  schedule:
+    # Weekly on Monday 06:41 UTC
+    - cron: "41 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-upstreams
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sync upstream repositories
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PYTHONPATH: ${{ github.workspace }}
+        run: python3 scripts/sync_upstreams.py --token "$GITHUB_TOKEN"
+
+      - name: Install test dependencies
+        run: python -m pip install --upgrade pip pytest
+
+      - name: Run tests
+        run: python -m pytest -q
+
+      - name: Open Draft PR when upstream changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -z "$(git status --porcelain upstream)" ]; then
+            echo "No upstream changes detected."
+            exit 0
+          fi
+          branch="upstream-sync/$(date -u +%Y%m%d-%H%M%S)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add upstream
+          git commit -m "chore(upstream): sync fused skills from upstream repositories"
+          git push origin "$branch"
+          {
+            echo "Automated sync of the four MIT-licensed upstream repositories."
+            echo
+            echo "This Draft PR only updates the vendored/adapted content under \`upstream/\`."
+            echo "Review the changes before merging; merging is never automatic."
+            echo
+            echo '```'
+            git show --stat --oneline HEAD
+            echo '```'
+          } > /tmp/pr-body.md
+          gh pr create \
+            --draft \
+            --base main \
+            --head "$branch" \
+            --title "Upstream sync: fused skills update" \
+            --body-file /tmp/pr-body.md

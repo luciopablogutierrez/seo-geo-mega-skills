@@ -11,6 +11,7 @@ from typing import Any
 
 from seo_geo_mega_skills import __version__
 from seo_geo_mega_skills.audit import render_markdown, run_audit
+from seo_geo_mega_skills.catalog import list_skills
 from seo_geo_mega_skills.conflict import compute_conflict_score
 from seo_geo_mega_skills.decision import (
     MODELS,
@@ -75,6 +76,25 @@ def cmd_list_models(args: argparse.Namespace) -> int:
         thr = THRESHOLDS[tier]
         print(f"  {icons.get(tier, '•')} {tier} (adoptar <= {thr['adopt_max']}, descartar >= {thr['discard_min']}): {', '.join(names)}")
     print("  ℹ️  Alias: deepseek-v4.1-flash-free, deepseek-v4.1, deepseek, claude-3.5-sonnet, gemini-1.5, llama3...")
+    return 0
+
+
+def cmd_list_skills(args: argparse.Namespace) -> int:
+    skills = list_skills(source=args.source, search=args.search)
+    if args.json:
+        print(json.dumps(skills, ensure_ascii=False, indent=2))
+        return 0
+    if not skills:
+        print("ℹ️  No hay skills fusionadas. Corré: python3 scripts/sync_upstreams.py")
+        return 0
+    grouped: dict[str, list[dict[str, str]]] = {}
+    for item in skills:
+        grouped.setdefault(item["source"], []).append(item)
+    print(f"🧬 Skills fusionadas ({len(skills)}) desde {len(grouped)} repos upstream:")
+    for source, items in grouped.items():
+        print(f"\n  ▸ {source} ({len(items)}) — {items[0]['repo']} @ {items[0]['sha'][:10]}")
+        for item in items:
+            print(f"    - {item['name']}  ({item['path']})")
     return 0
 
 
@@ -199,6 +219,12 @@ def build_parser() -> argparse.ArgumentParser:
     lm = sub.add_parser("list-models", help="Listar modelos soportados y tiers")
     lm.add_argument("--model", help="Consultar un modelo puntual (incluye alias)")
     lm.set_defaults(func=cmd_list_models)
+
+    ls = sub.add_parser("list-skills", help="Listar skills fusionadas desde los 4 repos upstream")
+    ls.add_argument("--source", help="Filtrar por repo upstream (claude-seo, marketingskills, ...)")
+    ls.add_argument("--search", help="Filtrar por texto en nombre o descripción")
+    ls.add_argument("--json", action="store_true", help="Salida JSON")
+    ls.set_defaults(func=cmd_list_skills)
 
     v = sub.add_parser("verdict", help="Generar veredicto adoptar/adaptar/descartar")
     v.add_argument("--score", type=float, required=True, help="Conflict score 0-100")

@@ -2,6 +2,7 @@
 
 | Versión | Fecha | Cambios |
 |---|---|---|
+| 4.0.0 | 2026-12-28 | **Fusión real** de los 4 repos MIT upstream en `upstream/`: 106 skills (claude-seo 30, marketingskills 53, open-seo-mcp 8, geo-seo-claude 15) + agentes, docs y schemas. `scripts/sync_upstreams.py` descarga, filtra, adapta a model-agnostic (reemplazo de referencias Claude/runtime, frontmatter normalizado con procedencia/licencia/model_compatibility) y genera `MANIFEST.json`, `ATTRIBUTION.md` y `CATALOG.md`. Nuevo CLI `list-skills` (`seo_geo_mega_skills/catalog.py`). Skill propia renombrada a `skills/seo-geo-audit/`. Workflow semanal `sync-upstreams.yml` que abre Draft PR al detectar cambios upstream. Tests: 39. |
 | 3.1.0 | 2026-12-27 | Implementación real en disco: motor de auditoría SEO+GEO en vivo (`audit.py`), CLI completa, 7 adapters por familia, decisión por tiers, detección CJK, suite de tests. Agregado `deepseek-v4.1-flash` y alias `deepseek-v4.1-flash-free` (tier `chinese`). Primera auditoría: `identidadpm.com.ar`. |
 | 3.0.0 | 2026-12-26 | Diseño de la Cuádruple-Fecta (solo documentación/planificación). |
 
