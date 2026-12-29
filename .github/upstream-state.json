@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T00:28:09Z",
+  "updated_at": "2026-12-29T20:04:00Z",
   "repos": {
     "AgriciDaniel/claude-seo": {
       "default_branch": "main",
@@ -15,9 +15,9 @@
     },
     "coreyhaines31/marketingskills": {
       "default_branch": "main",
-      "sha": "52e78c716af775e50b80f72025413872aa0b09b5",
-      "release": "v2.14.65",
-      "release_url": "https://github.com/coreyhaines31/marketingskills/releases/tag/v2.14.65"
+      "sha": "47035bbd89c1b472dc54c011189d234d68e9c234",
+      "release": "v2.14.66",
+      "release_url": "https://github.com/coreyhaines31/marketingskills/releases/tag/v2.14.66"
     },
     "zubair-trabzada/geo-seo-claude": {
       "default_branch": "main",
