@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T20:04:00Z",
+  "updated_at": "2026-12-31T06:37:56Z",
   "repos": {
     "AgriciDaniel/claude-seo": {
       "default_branch": "main",
@@ -9,7 +9,7 @@
     },
     "Ryze-AI-Adgent/open-seo-mcp-claude-skills": {
       "default_branch": "main",
-      "sha": "8a417253da24e8378b609f71fd68411e42d7da7f",
+      "sha": "d399a5e0719223f216c963b9176e20c9b66edad8",
       "release": "",
       "release_url": ""
     },
