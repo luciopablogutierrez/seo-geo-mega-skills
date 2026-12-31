@@ -130,52 +130,87 @@ jobs:
           gh issue comment "$ISSUE_NUMBER" --body "⚠️ Automatic sync detected vendored changes, but the test suite failed. No Draft PR was created; review the failed run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           exit 1
 
-      - name: Create Draft PR linked to the issue
+      - name: Create and auto-merge PR linked to the issue
         id: pr
         if: steps.changes.outputs.has == 'true' && steps.tests.outcome == 'success'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE_NUMBER: ${{ needs.watch.outputs.issue_number }}
         run: |
-          branch="upstream-sync/issue-${ISSUE_NUMBER}"
-          existing=$(gh pr list --head "$branch" --state open --json url --jq '.[0].url // empty')
-          if [ -n "$existing" ]; then
-            echo "url=$existing" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$branch"
-          git add upstream
-          git commit -m "chore(upstream): auto-sync fused skills (issue #${ISSUE_NUMBER})"
-          git push --force origin "$branch"
-          {
-            echo "Automated sync of the vendored upstream content for #${ISSUE_NUMBER}."
-            echo
-            echo "This Draft PR only updates \`upstream/\`. Tests passed before creating it."
-            echo "Merging stays manual: review the diff and merge to close the issue."
-            echo
-            echo "Closes #${ISSUE_NUMBER}"
-            echo
-            echo '```'
-            git show --stat --oneline HEAD
-            echo '```'
-          } > /tmp/pr-body.md
-          gh label create upstream-sync --color "0e8a16" --description "Automated upstream sync Draft PR" 2>/dev/null || true
-          pr_url=$(gh pr create \
-            --draft \
-            --base main \
-            --head "$branch" \
-            --title "Upstream sync: resolve #${ISSUE_NUMBER}" \
-            --body-file /tmp/pr-body.md \
-            --label upstream-sync)
-          echo "url=$pr_url" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          retry() {
+            local attempts="$1"; shift
+            local n=1
+            until "$@"; do
+              if [ "$n" -ge "$attempts" ]; then
+                echo "Command failed after $n attempts: $*" >&2
+                return 1
+              fi
+              echo "Retry $n/$attempts failed, waiting..." >&2
+              sleep $((n * 10))
+              n=$((n + 1))
+            done
+          }
 
-      - name: Link Draft PR on the issue
+          branch="upstream-sync/issue-${ISSUE_NUMBER}"
+          existing=$(gh pr list --head "$branch" --state open --json url,number --jq '.[0] // empty')
+          if [ -n "$existing" ]; then
+            pr_url=$(echo "$existing" | python3 -c 'import sys,json; print(json.load(sys.stdin)["url"])')
+            pr_number=$(echo "$existing" | python3 -c 'import sys,json; print(json.load(sys.stdin)["number"])')
+            echo "url=$pr_url" >> "$GITHUB_OUTPUT"
+            echo "number=$pr_number" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git checkout -b "$branch"
+            git add upstream
+            git commit -m "chore(upstream): auto-sync fused skills (issue #${ISSUE_NUMBER})"
+            retry 4 git push --force origin "$branch"
+            {
+              echo "Automated sync of the vendored upstream content for #${ISSUE_NUMBER}."
+              echo
+              echo "This PR only updates \`upstream/\`. Tests passed before creating it and it will be merged automatically."
+              echo
+              echo "Closes #${ISSUE_NUMBER}"
+              echo
+              echo '```'
+              git show --stat --oneline HEAD
+              echo '```'
+            } > /tmp/pr-body.md
+            gh label create upstream-sync --color "0e8a16" --description "Automated upstream sync PR" 2>/dev/null || true
+            pr_url=$(retry 4 gh pr create \
+              --base main \
+              --head "$branch" \
+              --title "Upstream sync: resolve #${ISSUE_NUMBER}" \
+              --body-file /tmp/pr-body.md \
+              --label upstream-sync)
+            pr_number=$(gh pr view "$pr_url" --json number --jq .number)
+            echo "url=$pr_url" >> "$GITHUB_OUTPUT"
+            echo "number=$pr_number" >> "$GITHUB_OUTPUT"
+          fi
+
+          # Auto-merge (squash). Retry because mergeability can be computed asynchronously.
+          for i in 1 2 3 4 5; do
+            if gh pr merge "$pr_number" --squash --delete-branch; then
+              echo "merged=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Merge attempt $i failed, refreshing PR state..." >&2
+            sleep $((i * 10))
+          done
+          echo "merged=false" >> "$GITHUB_OUTPUT"
+          echo "Auto-merge failed after retries for PR #$pr_number" >&2
+          exit 1
+
+      - name: Link merged PR on the issue
         if: steps.changes.outputs.has == 'true' && steps.tests.outcome == 'success' && steps.pr.outputs.url != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE_NUMBER: ${{ needs.watch.outputs.issue_number }}
           PR_URL: ${{ steps.pr.outputs.url }}
         run: |
-          gh issue comment "$ISSUE_NUMBER" --body "🤖 Automatic sync prepared a Draft PR: ${PR_URL}. It will close this issue automatically when merged."
+          if [ "${{ steps.pr.outputs.merged }}" = "true" ]; then
+            gh issue comment "$ISSUE_NUMBER" --body "🤖 Automatic sync merged: ${PR_URL}. This issue is closed by the merged PR."
+          else
+            gh issue comment "$ISSUE_NUMBER" --body "⚠️ Automatic sync created ${PR_URL} but auto-merge failed. Manual merge is needed."
+          fi

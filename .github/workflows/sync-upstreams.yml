@@ -37,34 +37,63 @@ jobs:
       - name: Run tests
         run: python -m pytest -q
 
-      - name: Open Draft PR when upstream changed
+      - name: Create and auto-merge PR when upstream changed
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -euo pipefail
+          retry() {
+            local attempts="$1"; shift
+            local n=1
+            until "$@"; do
+              if [ "$n" -ge "$attempts" ]; then
+                echo "Command failed after $n attempts: $*" >&2
+                return 1
+              fi
+              echo "Retry $n/$attempts failed, waiting..." >&2
+              sleep $((n * 10))
+              n=$((n + 1))
+            done
+          }
+
           if [ -z "$(git status --porcelain upstream)" ]; then
             echo "No upstream changes detected."
             exit 0
           fi
+
           branch="upstream-sync/$(date -u +%Y%m%d-%H%M%S)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
           git add upstream
           git commit -m "chore(upstream): sync fused skills from upstream repositories"
-          git push origin "$branch"
+          retry 4 git push origin "$branch"
           {
             echo "Automated sync of the four MIT-licensed upstream repositories."
             echo
-            echo "This Draft PR only updates the vendored/adapted content under \`upstream/\`."
-            echo "Review the changes before merging; merging is never automatic."
+            echo "This PR only updates the vendored/adapted content under \`upstream/\`."
+            echo "Tests passed before creating it and it will be merged automatically."
             echo
             echo '```'
             git show --stat --oneline HEAD
             echo '```'
           } > /tmp/pr-body.md
-          gh pr create \
-            --draft \
+          gh label create upstream-sync --color "0e8a16" --description "Automated upstream sync PR" 2>/dev/null || true
+          pr_url=$(retry 4 gh pr create \
             --base main \
             --head "$branch" \
             --title "Upstream sync: fused skills update" \
-            --body-file /tmp/pr-body.md
+            --body-file /tmp/pr-body.md \
+            --label upstream-sync)
+          pr_number=$(gh pr view "$pr_url" --json number --jq .number)
+
+          for i in 1 2 3 4 5; do
+            if gh pr merge "$pr_number" --squash --delete-branch; then
+              echo "Merged $pr_url"
+              exit 0
+            fi
+            echo "Merge attempt $i failed, refreshing PR state..." >&2
+            sleep $((i * 10))
+          done
+          echo "Auto-merge failed after retries for PR #$pr_number" >&2
+          exit 1
