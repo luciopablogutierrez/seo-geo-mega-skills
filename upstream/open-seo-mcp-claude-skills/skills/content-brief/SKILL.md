@@ -5,7 +5,7 @@ license: MIT
 metadata:
   upstream_repo: "Ryze-AI-Adgent/open-seo-mcp-claude-skills"
   upstream_path: "skills/content-brief/SKILL.md"
-  upstream_commit: "8a417253da24e8378b609f71fd68411e42d7da7f"
+  upstream_commit: "27c5c4909cabaa6bc0335f0b5c87d74fd62bdd02"
   model_compatibility:
     - gpt-4o
     - claude-3-5-sonnet

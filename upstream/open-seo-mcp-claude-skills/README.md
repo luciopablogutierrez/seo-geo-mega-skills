@@ -39,7 +39,7 @@ These SEO skills work with matching Search Console exports without Ryze. [Connec
 
 ## Overview
 
-Use the hosted [Ryze](https://www.get-ryze.ai/) MCP to connect Search Console and GA4 with Google sign-in. Changes require approval.
+Use the hosted [Ryze](https://www.get-ryze.ai/) MCP to connect Search Console and GA4 with Google sign-in.
 
 **[Connect Ryze in one click →](https://www.get-ryze.ai/how-to-connect-claude-to-google-meta-ads-mcp?utm_source=github&utm_content=open-seo-mcp-skills)**
 
