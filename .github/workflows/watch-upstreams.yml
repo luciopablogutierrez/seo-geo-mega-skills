@@ -64,21 +64,32 @@ jobs:
 
       - name: Persist watcher state
         if: steps.check.outputs.state_changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add .github/upstream-state.json
+          if git diff --cached --quiet; then
+            echo "No watcher state changes to persist."
+            exit 0
+          fi
           git commit -m "chore: update upstream watcher state [skip ci]"
+          branch="automation/upstream-state"
+          git checkout -B "$branch"
           for i in 1 2 3 4; do
-            git pull --rebase origin main && git push && break
+            if git push --force origin "$branch"; then break; fi
             echo "Push attempt $i failed, retrying..." >&2
             sleep $((i * 10))
-            if [ "$i" -eq 4 ]; then
-              echo "Failed to push watcher state after retries" >&2
-              exit 1
-            fi
+            if [ "$i" -eq 4 ]; then exit 1; fi
           done
+          pr_url=$(gh pr list --head "$branch" --state open --json url --jq '.[0].url // empty')
+          if [ -z "$pr_url" ]; then
+            pr_url=$(gh pr create --base main --head "$branch" --title "chore: update upstream watcher state" --body "Automated update of .github/upstream-state.json [skip ci].")
+          fi
+          pr_number=$(gh pr view "$pr_url" --json number --jq .number)
+          gh pr merge "$pr_number" --squash --auto --delete-branch || gh pr merge "$pr_number" --squash --delete-branch || true
 
   resolve:
     needs: watch
