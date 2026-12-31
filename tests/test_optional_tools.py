@@ -47,10 +47,13 @@ def test_watch_workflow_auto_resolves_upstream_issue():
     assert "python -m pytest -q" in text
     assert "gh issue close" in text
     assert "Closes #${ISSUE_NUMBER}" in text
-    assert "--draft" in text
-    # Human review remains mandatory: the workflow must never merge the PR itself.
-    assert "gh pr merge" not in text
-    assert "--auto" not in text
+    # Auto-merge is intentional (owner-requested): PRs are merged automatically after tests pass.
+    assert "--draft" not in text
+    assert "gh pr merge" in text
+    assert "--auto" in text
+    # Safety guardrails must remain.
+    assert "MAX_CHANGED_FILES" in text
+    assert "Diff guardrail" in text
 
 
 def test_workflows_are_valid_yaml():
