@@ -17,6 +17,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -29,7 +30,14 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PYTHONPATH: ${{ github.workspace }}
-        run: python3 scripts/sync_upstreams.py --token "$GITHUB_TOKEN"
+        run: |
+          set -euo pipefail
+          for i in 1 2 3; do
+            python3 scripts/sync_upstreams.py --token "$GITHUB_TOKEN" && break
+            echo "Sync attempt $i failed, retrying..." >&2
+            sleep $((i * 15))
+            if [ "$i" -eq 3 ]; then exit 1; fi
+          done
 
       - name: Install test dependencies
         run: python -m pip install --upgrade pip pytest
@@ -88,6 +96,11 @@ jobs:
           pr_number=$(gh pr view "$pr_url" --json number --jq .number)
 
           for i in 1 2 3 4 5; do
+            state=$(gh pr view "$pr_number" --json state --jq .state 2>/dev/null || echo "")
+            if [ "$state" = "MERGED" ]; then
+              echo "Merged $pr_url"
+              exit 0
+            fi
             if gh pr merge "$pr_number" --squash --delete-branch; then
               echo "Merged $pr_url"
               exit 0
@@ -95,5 +108,10 @@ jobs:
             echo "Merge attempt $i failed, refreshing PR state..." >&2
             sleep $((i * 10))
           done
+          state=$(gh pr view "$pr_number" --json state --jq .state 2>/dev/null || echo "")
+          if [ "$state" = "MERGED" ]; then
+            echo "Merged $pr_url"
+            exit 0
+          fi
           echo "Auto-merge failed after retries for PR #$pr_number" >&2
           exit 1
