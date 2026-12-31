@@ -5,7 +5,7 @@ license: MIT
 metadata:
   upstream_repo: "coreyhaines31/marketingskills"
   upstream_path: "skills/attribution/SKILL.md"
-  upstream_commit: "52e78c716af775e50b80f72025413872aa0b09b5"
+  upstream_commit: "47035bbd89c1b472dc54c011189d234d68e9c234"
   model_compatibility:
     - gpt-4o
     - claude-3-5-sonnet
@@ -92,7 +92,7 @@ Models split credit *within* your tracked data. Paradigms are how you get at *ca
 
 **How to choose:** small budget / short cycle → good UTM + last-non-direct + a self-reported survey beats a fancy model. Mid budget, several channels → MTA for day-to-day + periodic incrementality tests on your biggest line items. Large budget, offline + brand spend → MMM for the portfolio + incrementality to validate MMM's coefficients. Incrementality is the tiebreaker whenever two channels both claim the same conversions.
 
-Decision table by budget × sales cycle × channel count, and how to *read* a geo-holdout / PSA test (not a stats tutorial), in `references/measurement-paradigms.md`.
+Decision table by budget × sales cycle × channel count, and how to *read* a geo-holdout / PSA test (not a stats tutorial), in `references/measurement-paradigms.md`. For small-budget accounts where geo holdouts are out of reach, see the on/off worksheet in [`pause-test.md`](references/pause-test.md).
 
 ### 4. Self-reported attribution
 

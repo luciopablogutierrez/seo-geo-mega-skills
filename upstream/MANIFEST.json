@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T00:44:21Z",
+  "updated_at": "2026-12-31T06:38:21Z",
   "repos": {
     "claude-seo": {
       "name": "claude-seo",
@@ -20,15 +20,15 @@
     "marketingskills": {
       "name": "marketingskills",
       "repo": "coreyhaines31/marketingskills",
-      "sha": "52e78c716af775e50b80f72025413872aa0b09b5",
+      "sha": "47035bbd89c1b472dc54c011189d234d68e9c234",
       "license": "MIT",
       "description": "Marketing skill catalog (SKILL.md format)",
-      "file_count": 481
+      "file_count": 484
     },
     "open-seo-mcp-claude-skills": {
       "name": "open-seo-mcp-claude-skills",
       "repo": "Ryze-AI-Adgent/open-seo-mcp-claude-skills",
-      "sha": "8a417253da24e8378b609f71fd68411e42d7da7f",
+      "sha": "d399a5e0719223f216c963b9176e20c9b66edad8",
       "license": "MIT",
       "description": "GSC/GA4 SEO skills and MCP workflows",
       "file_count": 10

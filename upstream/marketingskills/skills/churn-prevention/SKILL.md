@@ -5,7 +5,7 @@ license: MIT
 metadata:
   upstream_repo: "coreyhaines31/marketingskills"
   upstream_path: "skills/churn-prevention/SKILL.md"
-  upstream_commit: "52e78c716af775e50b80f72025413872aa0b09b5"
+  upstream_commit: "47035bbd89c1b472dc54c011189d234d68e9c234"
   model_compatibility:
     - gpt-4o
     - claude-3-5-sonnet
@@ -364,13 +364,17 @@ For the complete dunning playbook with provider-specific setup, see [references/
 
 | Metric | Formula | Target |
 |--------|---------|--------|
-| Monthly churn rate | Churned customers / Start-of-month customers | <5% B2C, <2% B2B |
-| Revenue churn (net) | (Lost MRR - Expansion MRR) / Start MRR | Negative (net expansion) |
+| Monthly churn rate | Start-of-month customers who left / Start-of-month customers | <5% B2C, <2% B2B |
+| Revenue churn (net) | (Churned MRR + Contraction MRR - Expansion MRR) / Start MRR | Negative (net expansion) |
+| Gross revenue retention (GRR) | (Start MRR - Churned MRR - Contraction MRR) / Start MRR | Your own trend, by segment |
+| Net revenue retention (NRR) | 1 - Revenue churn (net) | Over 100% (net expansion) |
 | Cancel flow save rate | Saved / Total cancel sessions | 25-35% |
 | Offer acceptance rate | Accepted offers / Shown offers | 15-25% |
 | Pause reactivation rate | Reactivated / Total paused | 60-80% |
 | Dunning recovery rate | Recovered / Total failed payments | 50-60% |
 | Time to cancel | Days from first churn signal to cancel | Track trend |
+
+Leave customers who joined during the period out of every churn and retention rate, and don't multiply monthly churn by 12 to get an annual figure. A save rate counts accepted offers, not customers kept because of them. For worked examples, annual contracts, why billing tools disagree, and measuring a save flow against a control group, see [references/retention-math.md](references/retention-math.md).
 
 ### Cohort Analysis
 

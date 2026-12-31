@@ -66,7 +66,7 @@ Source: [zubair-trabzada/geo-seo-claude](https://github.com/zubair-trabzada/geo-
 
 ## marketingskills — Marketing skill catalog (SKILL.md format) (53 skills)
 
-Source: [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) · commit `52e78c716a`
+Source: [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) · commit `47035bbd89`
 
 | Skill | Description | Path |
 |---|---|---|
@@ -126,7 +126,7 @@ Source: [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketi
 
 ## open-seo-mcp-claude-skills — GSC/GA4 SEO skills and MCP workflows (8 skills)
 
-Source: [Ryze-AI-Adgent/open-seo-mcp-claude-skills](https://github.com/Ryze-AI-Adgent/open-seo-mcp-claude-skills) · commit `8a417253da`
+Source: [Ryze-AI-Adgent/open-seo-mcp-claude-skills](https://github.com/Ryze-AI-Adgent/open-seo-mcp-claude-skills) · commit `d399a5e071`
 
 | Skill | Description | Path |
 |---|---|---|
