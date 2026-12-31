@@ -178,6 +178,20 @@ jobs:
             echo "url=$pr_url" >> "$GITHUB_OUTPUT"
             echo "number=$pr_number" >> "$GITHUB_OUTPUT"
           else
+            # Guardrail: avoid auto-merging unexpectedly massive changes.
+            MAX_CHANGED_FILES="${MAX_CHANGED_FILES:-1200}"
+            MAX_DELETIONS="${MAX_DELETIONS:-8000}"
+            MAX_ADDITIONS="${MAX_ADDITIONS:-15000}"
+            changed_files=$(git diff --name-only -- upstream | wc -l | tr -d ' ')
+            additions=$(git diff --numstat -- upstream | awk '{a+=$1} END {print a+0}')
+            deletions=$(git diff --numstat -- upstream | awk '{d+=$2} END {print d+0}')
+            echo "Diff guardrail: files=$changed_files additions=$additions deletions=$deletions (limits: files=$MAX_CHANGED_FILES additions=$MAX_ADDITIONS deletions=$MAX_DELETIONS)"
+            if [ "$changed_files" -gt "$MAX_CHANGED_FILES" ] || [ "$deletions" -gt "$MAX_DELETIONS" ] || [ "$additions" -gt "$MAX_ADDITIONS" ]; then
+              gh issue comment "$ISSUE_NUMBER" --body "⚠️ Auto-sync blocked by diff guardrail (files=$changed_files, +$additions/-$deletions; limits files=$MAX_CHANGED_FILES +$MAX_ADDITIONS -$MAX_DELETIONS). Review manually. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" || true
+              echo "Diff guardrail triggered" >&2
+              exit 1
+            fi
+
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git checkout -b "$branch"
@@ -207,18 +221,29 @@ jobs:
             echo "number=$pr_number" >> "$GITHUB_OUTPUT"
           fi
 
-          # Auto-merge (squash). Retry because mergeability can be computed asynchronously.
+          # Auto-merge (squash). Prefer --auto (works with branch protection/required checks).
+          state=$(gh pr view "$pr_number" --json state --jq .state 2>/dev/null || echo "")
+          if [ "$state" = "MERGED" ]; then
+            echo "merged=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if gh pr merge "$pr_number" --squash --auto --delete-branch 2>/tmp/merge.err; then
+            echo "Auto-merge queued for PR #$pr_number"
+            echo "merged=queued" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "gh pr merge --auto failed ($(cat /tmp/merge.err 2>/dev/null || true)); falling back to direct merge..." >&2
           for i in 1 2 3 4 5; do
             state=$(gh pr view "$pr_number" --json state --jq .state 2>/dev/null || echo "")
             if [ "$state" = "MERGED" ]; then
               echo "merged=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
-            if gh pr merge "$pr_number" --squash --delete-branch; then
+            if gh pr merge "$pr_number" --squash --delete-branch 2>/tmp/merge.err; then
               echo "merged=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
-            echo "Merge attempt $i failed, refreshing PR state..." >&2
+            echo "Merge attempt $i failed ($(cat /tmp/merge.err 2>/dev/null || true)), retrying..." >&2
             sleep $((i * 10))
           done
           state=$(gh pr view "$pr_number" --json state --jq .state 2>/dev/null || echo "")
@@ -237,8 +262,11 @@ jobs:
           ISSUE_NUMBER: ${{ needs.watch.outputs.issue_number }}
           PR_URL: ${{ steps.pr.outputs.url }}
         run: |
-          if [ "${{ steps.pr.outputs.merged }}" = "true" ]; then
+          merged="${{ steps.pr.outputs.merged }}"
+          if [ "$merged" = "true" ]; then
             gh issue comment "$ISSUE_NUMBER" --body "🤖 Automatic sync merged: ${PR_URL}. This issue is closed by the merged PR."
+          elif [ "$merged" = "queued" ]; then
+            gh issue comment "$ISSUE_NUMBER" --body "🤖 Automatic sync PR created and auto-merge queued (will merge when required checks pass): ${PR_URL}."
           else
             gh issue comment "$ISSUE_NUMBER" --body "⚠️ Automatic sync created ${PR_URL} but auto-merge failed. Manual merge is needed."
           fi

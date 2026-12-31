@@ -69,6 +69,19 @@ jobs:
             exit 0
           fi
 
+          # Guardrail: avoid auto-merging unexpectedly massive changes.
+          MAX_CHANGED_FILES="${MAX_CHANGED_FILES:-1200}"
+          MAX_DELETIONS="${MAX_DELETIONS:-8000}"
+          MAX_ADDITIONS="${MAX_ADDITIONS:-15000}"
+          changed_files=$(git diff --name-only -- upstream | wc -l | tr -d ' ')
+          additions=$(git diff --numstat -- upstream | awk '{a+=$1} END {print a+0}')
+          deletions=$(git diff --numstat -- upstream | awk '{d+=$2} END {print d+0}')
+          echo "Diff guardrail: files=$changed_files additions=$additions deletions=$deletions (limits: files=$MAX_CHANGED_FILES additions=$MAX_ADDITIONS deletions=$MAX_DELETIONS)"
+          if [ "$changed_files" -gt "$MAX_CHANGED_FILES" ] || [ "$deletions" -gt "$MAX_DELETIONS" ] || [ "$additions" -gt "$MAX_ADDITIONS" ]; then
+            echo "Diff guardrail triggered: files=$changed_files +$additions -$deletions exceeds limits." >&2
+            exit 1
+          fi
+
           branch="upstream-sync/$(date -u +%Y%m%d-%H%M%S)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -95,17 +108,27 @@ jobs:
             --label upstream-sync)
           pr_number=$(gh pr view "$pr_url" --json number --jq .number)
 
+          state=$(gh pr view "$pr_number" --json state --jq .state 2>/dev/null || echo "")
+          if [ "$state" = "MERGED" ]; then
+            echo "Merged $pr_url"
+            exit 0
+          fi
+          if gh pr merge "$pr_number" --squash --auto --delete-branch 2>/tmp/merge.err; then
+            echo "Auto-merge queued for $pr_url"
+            exit 0
+          fi
+          echo "gh pr merge --auto failed ($(cat /tmp/merge.err 2>/dev/null || true)); falling back to direct merge..." >&2
           for i in 1 2 3 4 5; do
             state=$(gh pr view "$pr_number" --json state --jq .state 2>/dev/null || echo "")
             if [ "$state" = "MERGED" ]; then
               echo "Merged $pr_url"
               exit 0
             fi
-            if gh pr merge "$pr_number" --squash --delete-branch; then
+            if gh pr merge "$pr_number" --squash --delete-branch 2>/tmp/merge.err; then
               echo "Merged $pr_url"
               exit 0
             fi
-            echo "Merge attempt $i failed, refreshing PR state..." >&2
+            echo "Merge attempt $i failed ($(cat /tmp/merge.err 2>/dev/null || true)), retrying..." >&2
             sleep $((i * 10))
           done
           state=$(gh pr view "$pr_number" --json state --jq .state 2>/dev/null || echo "")
