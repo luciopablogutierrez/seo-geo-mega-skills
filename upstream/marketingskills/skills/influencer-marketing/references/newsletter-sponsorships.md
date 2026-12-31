@@ -4,7 +4,7 @@ license: MIT
 metadata:
   upstream_repo: "coreyhaines31/marketingskills"
   upstream_path: "skills/influencer-marketing/references/newsletter-sponsorships.md"
-  upstream_commit: "52e78c716af775e50b80f72025413872aa0b09b5"
+  upstream_commit: "47035bbd89c1b472dc54c011189d234d68e9c234"
   model_compatibility:
     - gpt-4o
     - claude-3-5-sonnet

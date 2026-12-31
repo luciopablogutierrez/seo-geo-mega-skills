@@ -66,7 +66,7 @@ Source: [zubair-trabzada/geo-seo-claude](https://github.com/zubair-trabzada/geo-
 
 ## marketingskills — Marketing skill catalog (SKILL.md format) (53 skills)
 
-Source: [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) · commit `52e78c716a`
+Source: [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) · commit `47035bbd89`
 
 | Skill | Description | Path |
 |---|---|---|

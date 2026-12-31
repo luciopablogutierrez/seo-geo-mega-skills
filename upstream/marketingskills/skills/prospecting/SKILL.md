@@ -5,7 +5,7 @@ license: MIT
 metadata:
   upstream_repo: "coreyhaines31/marketingskills"
   upstream_path: "skills/prospecting/SKILL.md"
-  upstream_commit: "52e78c716af775e50b80f72025413872aa0b09b5"
+  upstream_commit: "47035bbd89c1b472dc54c011189d234d68e9c234"
   model_compatibility:
     - gpt-4o
     - claude-3-5-sonnet
@@ -137,7 +137,7 @@ These apply to every branch. **Read first, every engagement.**
 
 1. **No bulk scraping** of LinkedIn, Google Maps, paywalled sites, or rate-limited APIs. Browser is an assisted research tool, not a scraper.
 2. **No CAPTCHA, login wall, or bot protection bypass.** If a site requires it, work with what's publicly visible.
-3. **Public business contact channels only.** Use info@, hello@, contact@, and named-role emails (founder, owner) where they're published on the business's own site. Personal/private emails require a lawful basis (existing relationship, opt-in, etc.).
+3. **Public business contact channels only.** Use named-role emails (founder, owner) where they're published on the business's own site. Skip role addresses (info@, hello@, contact@) unless they're approved for a specific campaign or a Local SMB publishes one as its main contact. Personal/private emails require a lawful basis (existing relationship, opt-in, etc.).
 4. **GDPR / CAN-SPAM / CASL aware.** Capture and retain the source URL and date for every contact you add to a list — required for downstream outreach compliance.
 5. **No reselling extracted data** from Google Maps, LinkedIn, or any platform whose terms prohibit it. List building for the user's own outreach is fine; productizing the list to sell is not.
 6. **Rate limit yourself.** Even on public sources, space requests. Don't fingerprint as a bot.
