@@ -4,7 +4,7 @@ license: MIT
 metadata:
   upstream_repo: "AgriciDaniel/claude-seo"
   upstream_path: "skills/seo-flow/references/prompts/local/gbp-services-prompt.md"
-  upstream_commit: "63e1a5905c709e2149f0143d6c29b67892baa140"
+  upstream_commit: "16d479239eaa83f1e2da6a2c8ad088f673c7a280"
   model_compatibility:
     - gpt-4o
     - claude-3-5-sonnet
