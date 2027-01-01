@@ -126,7 +126,7 @@ Source: [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketi
 
 ## open-seo-mcp-claude-skills — GSC/GA4 SEO skills and MCP workflows (8 skills)
 
-Source: [Ryze-AI-Adgent/open-seo-mcp-claude-skills](https://github.com/Ryze-AI-Adgent/open-seo-mcp-claude-skills) · commit `8a417253da`
+Source: [Ryze-AI-Adgent/open-seo-mcp-claude-skills](https://github.com/Ryze-AI-Adgent/open-seo-mcp-claude-skills) · commit `27c5c4909c`
 
 | Skill | Description | Path |
 |---|---|---|

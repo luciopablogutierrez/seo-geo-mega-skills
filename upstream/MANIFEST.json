@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T20:04:24Z",
+  "updated_at": "2027-01-01T07:05:34Z",
   "repos": {
     "claude-seo": {
       "name": "claude-seo",
@@ -28,7 +28,7 @@
     "open-seo-mcp-claude-skills": {
       "name": "open-seo-mcp-claude-skills",
       "repo": "Ryze-AI-Adgent/open-seo-mcp-claude-skills",
-      "sha": "8a417253da24e8378b609f71fd68411e42d7da7f",
+      "sha": "27c5c4909cabaa6bc0335f0b5c87d74fd62bdd02",
       "license": "MIT",
       "description": "GSC/GA4 SEO skills and MCP workflows",
       "file_count": 10
