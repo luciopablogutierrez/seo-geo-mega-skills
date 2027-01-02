@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-31T06:37:56Z",
+  "updated_at": "2027-01-02T06:36:06Z",
   "repos": {
     "AgriciDaniel/claude-seo": {
       "default_branch": "main",
-      "sha": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "sha": "16d479239eaa83f1e2da6a2c8ad088f673c7a280",
       "release": "v3.0.1",
       "release_url": "https://github.com/AgriciDaniel/claude-seo/releases/tag/v3.0.1"
     },
     "Ryze-AI-Adgent/open-seo-mcp-claude-skills": {
       "default_branch": "main",
-      "sha": "d399a5e0719223f216c963b9176e20c9b66edad8",
+      "sha": "27c5c4909cabaa6bc0335f0b5c87d74fd62bdd02",
       "release": "",
       "release_url": ""
     },
