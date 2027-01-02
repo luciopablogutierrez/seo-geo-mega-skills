@@ -7,7 +7,7 @@ Licenses and provenance: see [ATTRIBUTION.md](ATTRIBUTION.md) and `MANIFEST.json
 
 ## claude-seo — SEO checks, agents, scripts, extensions and reporting framework (30 skills)
 
-Source: [AgriciDaniel/claude-seo](https://github.com/AgriciDaniel/claude-seo) · commit `63e1a5905c`
+Source: [AgriciDaniel/claude-seo](https://github.com/AgriciDaniel/claude-seo) · commit `16d479239e`
 
 | Skill | Description | Path |
 |---|---|---|
@@ -126,7 +126,7 @@ Source: [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketi
 
 ## open-seo-mcp-claude-skills — GSC/GA4 SEO skills and MCP workflows (8 skills)
 
-Source: [Ryze-AI-Adgent/open-seo-mcp-claude-skills](https://github.com/Ryze-AI-Adgent/open-seo-mcp-claude-skills) · commit `8a417253da`
+Source: [Ryze-AI-Adgent/open-seo-mcp-claude-skills](https://github.com/Ryze-AI-Adgent/open-seo-mcp-claude-skills) · commit `27c5c4909c`
 
 | Skill | Description | Path |
 |---|---|---|

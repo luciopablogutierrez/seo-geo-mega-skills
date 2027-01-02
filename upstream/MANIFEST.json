@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-29T20:04:24Z",
+  "updated_at": "2027-01-02T06:36:25Z",
   "repos": {
     "claude-seo": {
       "name": "claude-seo",
       "repo": "AgriciDaniel/claude-seo",
-      "sha": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "sha": "16d479239eaa83f1e2da6a2c8ad088f673c7a280",
       "license": "MIT",
       "description": "SEO checks, agents, scripts, extensions and reporting framework",
       "file_count": 356
@@ -28,7 +28,7 @@
     "open-seo-mcp-claude-skills": {
       "name": "open-seo-mcp-claude-skills",
       "repo": "Ryze-AI-Adgent/open-seo-mcp-claude-skills",
-      "sha": "8a417253da24e8378b609f71fd68411e42d7da7f",
+      "sha": "27c5c4909cabaa6bc0335f0b5c87d74fd62bdd02",
       "license": "MIT",
       "description": "GSC/GA4 SEO skills and MCP workflows",
       "file_count": 10
